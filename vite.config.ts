@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,json}'] },
       manifest: {
-        name: 'Funny Games',
-        short_name: 'Funny Games',
+        name: 'M8s Games',
+        short_name: 'M8s Games',
         lang: 'it',
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],

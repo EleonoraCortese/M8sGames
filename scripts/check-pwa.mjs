@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const manifestPath = 'dist/manifest.webmanifest';
 assert.ok(existsSync(manifestPath), `${manifestPath} mancante`);
 const m = JSON.parse(readFileSync(manifestPath, 'utf8'));
-assert.equal(m.name, 'Funny Games');
+assert.equal(m.name, 'M8s Games');
 assert.equal(m.lang, 'it');
 assert.equal(m.display, 'fullscreen');
 assert.equal(m.orientation, 'portrait');

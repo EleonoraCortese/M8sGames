@@ -26,8 +26,8 @@
 </script>
 
 <main>
-  <p class="kicker">Stasera si gioca</p>
-  <h1>Funny Games</h1>
+  <p class="kicker">M8s Inc.</p>
+  <h1>M8s Games</h1>
   {#if resumable}
     <button class="btn primary resume" onclick={resume}><Icon name="play" /> Riprendi partita</button>
   {/if}
@@ -48,7 +48,7 @@
 
 <style>
   main { text-align: left; }
-  .kicker { margin: 0.75rem 0 0; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .kicker { margin: 0.75rem 0 0; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); }
   h1 { margin: 0.1rem 0 1.25rem; font-size: 2.4rem; line-height: 1; }
   .resume { margin-bottom: 0.75rem; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
