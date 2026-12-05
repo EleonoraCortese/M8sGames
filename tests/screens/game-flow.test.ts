@@ -1,0 +1,173 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
+import App from '../../src/App.svelte';
+import { app, resetApp } from '../../src/lib/store.svelte';
+import { GAMES } from '../../src/lib/games/registry';
+import { newSession, type GameSettings } from '../../src/lib/games/session';
+import type { WordGame } from '../../src/lib/types';
+
+vi.mock('../../src/lib/device', () => ({
+  keepAwake: vi.fn(async () => () => {}),
+  buzz: vi.fn(),
+  beep: vi.fn(),
+  primeAudio: vi.fn(),
+}));
+
+const WORDS = ['Alfabeto1', 'Bicicletta2', 'Cammello3', 'Dirigibile4', 'Elefante5', 'Farfalla6'];
+
+function start(game: WordGame, over: Partial<GameSettings> = {}) {
+  const g = GAMES[game];
+  app.packs = [
+    {
+      id: 'tp',
+      name: 'Test',
+      games: [game],
+      entries: WORDS.map((w) => ({ w, t: ['uno', 'due', 'tre', 'quattro'] })),
+    },
+  ];
+  app.session = newSession({
+    game,
+    participants: ['Ale', 'Bea'],
+    seconds: 30,
+    difficulties: [1, 2, 3],
+    categories: ['tp'],
+    points: { ...g.points },
+    ...(g.maxPasses !== undefined ? { maxPasses: g.maxPasses } : {}),
+    end: { type: 'score', value: 15 },
+    ...over,
+  });
+  app.screen = 'game';
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+  resetApp();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const shownWords = () => WORDS.filter((w) => screen.queryByText(new RegExp(w)));
+
+describe('game flow', () => {
+  it('handoff hides the word', () => {
+    start('mimo');
+    render(App);
+    expect(screen.getByText(/Passa il telefono a/)).toBeTruthy();
+    expect(screen.getByText('Ale')).toBeTruthy();
+    expect(shownWords()).toEqual([]);
+    expect(screen.queryByText(/fronte/)).toBeNull();
+  });
+
+  it('fronte handoff shows the forehead hint', () => {
+    start('fronte');
+    render(App);
+    expect(screen.getByText('Tienilo sulla fronte con lo schermo verso gli altri')).toBeTruthy();
+  });
+
+  it('full turn', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    expect(shownWords()).toHaveLength(1);
+    await click('✓ Indovinata');
+    await click('✓ Indovinata');
+    vi.advanceTimersByTime(31_000);
+    flushSync();
+    expect(screen.getByText('Riepilogo del turno')).toBeTruthy();
+    expect(screen.getAllByRole('button').filter((b) => /Indovinata/.test(b.textContent ?? ''))).toHaveLength(2);
+    expect(screen.getByText('+2 punti')).toBeTruthy();
+
+    // tap an outcome: correct -> pass
+    const rows = screen.getAllByRole('button').filter((b) => /Indovinata/.test(b.textContent ?? ''));
+    await fireEvent.click(rows[0]);
+    expect(screen.getByText('+1 punti')).toBeTruthy();
+
+    await click('Conferma');
+    expect(screen.getByText('Classifica')).toBeTruthy();
+    expect(app.session?.scores).toEqual([1, 0]);
+    expect(screen.getByText('Prossimo turno: Bea')).toBeTruthy();
+
+    await click('Prossimo turno');
+    expect(screen.getByText('Bea')).toBeTruthy();
+  });
+
+  it('taboo shows forbidden words', async () => {
+    start('taboo');
+    render(App);
+    await click('Vai');
+    expect(screen.getAllByText('quattro')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Parola vietata −1' })).toBeTruthy();
+  });
+
+  it('pass is limited by maxPasses and never burns a word when refused', async () => {
+    start('intesa', { maxPasses: 1 });
+    render(App);
+    await click('Vai');
+    const pass = () => screen.getByRole('button', { name: /Passa/ }) as HTMLButtonElement;
+    expect(pass().textContent).toContain('(1)');
+    await click(/Passa/);
+    expect(pass().disabled).toBe(true);
+    const hist = Object.keys(app.history).length;
+    await fireEvent.click(pass());
+    expect(Object.keys(app.history).length).toBe(hist);
+    expect(app.session?.turn).toHaveLength(1);
+  });
+
+  it('report asks confirmation, reports, and skips without outcome', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    const cur = app.session!.current!.w;
+    await click('Segnala parola');
+    expect(app.reported).toEqual([]);
+    await click('Annulla');
+    await click('Segnala parola');
+    await click('Sì, segnala');
+    expect(app.reported).toHaveLength(1);
+    expect(app.session?.turn).toHaveLength(0);
+    expect(app.session?.current?.w).not.toBe(cur);
+  });
+
+  it('pause hides the word and resume restores it', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    await click('Pausa');
+    expect(screen.getByText('In pausa')).toBeTruthy();
+    expect(shownWords()).toEqual([]);
+    vi.advanceTimersByTime(60_000);
+    flushSync();
+    expect(app.session?.phase).toBe('turn');
+    await click('Riprendi');
+    expect(shownWords()).toHaveLength(1);
+  });
+
+  it('finished shows winner, new game and home', async () => {
+    start('mimo', { end: { type: 'score', value: 1 } });
+    render(App);
+    await click('Vai');
+    await click('✓ Indovinata');
+    vi.advanceTimersByTime(31_000);
+    flushSync();
+    await click('Conferma');
+    expect(screen.getByText('Ale', { selector: 'strong' })).toBeTruthy();
+    expect(screen.getByText(/Vince/)).toBeTruthy();
+    await click('Nuova partita');
+    expect(app.session?.phase).toBe('handoff');
+    expect(app.session?.scores).toEqual([0, 0]);
+  });
+
+  it('home resets the session', async () => {
+    start('mimo', { end: { type: 'score', value: 1 } });
+    app.session = { ...app.session!, phase: 'finished', scores: [2, 2] };
+    render(App);
+    expect(screen.getByText(/Pareggio/)).toBeTruthy();
+    await click('Home');
+    expect(app.session).toBeNull();
+    expect(app.screen).toBe('home');
+  });
+});

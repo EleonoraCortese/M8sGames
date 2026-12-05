@@ -1,0 +1,54 @@
+<script lang="ts">
+  import { app } from '../lib/store.svelte';
+  import { GAMES } from '../lib/games/registry';
+  import { confirmSummary, editOutcome, turnPoints } from '../lib/games/session';
+  import type { Outcome } from '../lib/types';
+
+  const session = $derived(app.session!);
+  const outcomes = $derived(GAMES[session.settings.game].outcomes);
+  const points = $derived(turnPoints(session.turn, session.settings.points));
+  const name = $derived(session.settings.participants[session.turnIndex % session.settings.participants.length]);
+
+  const labels: Record<Outcome, string> = { correct: '✓ Indovinata', pass: '✗ Passata', taboo: 'Parola vietata' };
+
+  function cycle(i: number) {
+    const s = app.session!;
+    const cur = outcomes.indexOf(s.turn[i].outcome);
+    const next = outcomes[(cur + 1) % outcomes.length];
+    app.session = editOutcome(s, i, next);
+  }
+  function fmt(n: number): string {
+    return n < 0 ? `−${-n} punti` : `+${n} punti`;
+  }
+</script>
+
+<main>
+  <h1>Riepilogo del turno</h1>
+  <p class="who">{name}</p>
+  <ul class="list">
+    {#each session.turn as en, i (i)}
+      <li>
+        <button class="row {en.outcome}" onclick={() => cycle(i)}>
+          <span class="w">{en.word.w}</span>
+          <span class="o">{labels[en.outcome]}</span>
+        </button>
+      </li>
+    {:else}
+      <li class="empty">Nessuna parola in questo turno</li>
+    {/each}
+  </ul>
+  <p class="total">{fmt(points)}</p>
+  <button class="btn primary" onclick={() => (app.session = confirmSummary(app.session!))}>Conferma</button>
+</main>
+
+<style>
+  .who { color: #c4b5fd; font-size: 1.4rem; margin: 0 0 0.5rem; }
+  .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .row { width: 100%; min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: #1f2937; font-size: 1.2rem; text-align: left; }
+  .row.correct .o { color: #86efac; }
+  .row.taboo .o { color: #fca5a5; }
+  .row.pass .o { color: #9ca3af; }
+  .w { font-weight: 700; word-break: break-word; }
+  .empty { color: #9ca3af; }
+  .total { font-size: 2.4rem; font-weight: 800; margin: 0.5rem 0 1rem; }
+</style>

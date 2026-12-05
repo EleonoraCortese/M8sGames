@@ -1,0 +1,150 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { app, drawWord, reportWord } from '../lib/store.svelte';
+  import { GAMES } from '../lib/games/registry';
+  import { endTurn, passesLeft, recordOutcome, skipCurrent } from '../lib/games/session';
+  import { pause, remainingMs, resume } from '../lib/games/timer';
+  import type { Outcome } from '../lib/types';
+  import { beep, buzz, keepAwake } from '../lib/device';
+
+  const session = $derived(app.session!);
+  const def = $derived(GAMES[session.settings.game]);
+  const name = $derived(session.settings.participants[session.turnIndex % session.settings.participants.length]);
+  const paused = $derived(session.timer?.pausedRemainingMs != null);
+  const left = $derived(passesLeft(session));
+
+  let now = $state(Date.now());
+  let confirming = $state(false);
+
+  const ms = $derived(session.timer ? remainingMs(session.timer, now) : 0);
+  const clock = $derived.by(() => {
+    const total = Math.ceil(ms / 1000);
+    const m = Math.floor(total / 60);
+    return `${m}:${String(total % 60).padStart(2, '0')}`;
+  });
+
+  function check() {
+    now = Date.now();
+    const s = app.session;
+    if (!s || s.phase !== 'turn' || !s.timer) return;
+    if (remainingMs(s.timer, now) <= 0) {
+      buzz();
+      beep();
+      app.session = endTurn(s);
+    }
+  }
+
+  onMount(() => {
+    const id = setInterval(check, 250);
+    document.addEventListener('visibilitychange', check);
+    let release: (() => void) | null = null;
+    let gone = false;
+    void keepAwake().then((r) => {
+      if (gone) r();
+      else release = r;
+    });
+    check();
+    return () => {
+      gone = true;
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', check);
+      release?.();
+    };
+  });
+
+  function answer(o: Outcome) {
+    if (paused) return;
+    if (o === 'pass' && passesLeft(app.session!) === 0) return;
+    app.session = recordOutcome(app.session!, o, drawWord());
+  }
+  function report() {
+    const cur = app.session?.current;
+    confirming = false;
+    if (!cur) return;
+    reportWord(cur);
+    app.session = skipCurrent(app.session!, drawWord());
+  }
+  function togglePause() {
+    const s = app.session!;
+    if (!s.timer) return;
+    const t = Date.now();
+    app.session = { ...s, timer: paused ? resume(s.timer, t) : pause(s.timer, t) };
+    confirming = false;
+  }
+
+  const labels: Record<Outcome, string> = {
+    correct: '✓ Indovinata',
+    pass: '✗ Passa',
+    taboo: 'Parola vietata −1',
+  };
+  function label(o: Outcome): string {
+    if (o === 'pass' && left !== null) return `${labels.pass} (${left})`;
+    return labels[o];
+  }
+</script>
+
+<main class="turn">
+  <header>
+    <span class="who">{name}</span>
+    <span class="clock" aria-label="Tempo rimasto">{clock}</span>
+  </header>
+
+  <section class="word-area">
+    {#if paused}
+      <p class="paused">In pausa</p>
+    {:else if session.current}
+      <p class="word">{session.current.w}{session.current.d === 3 ? ' ★' : ''}</p>
+      {#if def.showForbidden && session.current.t}
+        <ul class="forbidden">
+          {#each session.current.t as f (f)}
+            <li>{f}</li>
+          {/each}
+        </ul>
+      {/if}
+    {/if}
+  </section>
+
+  <section class="actions">
+    {#if paused}
+      <button class="btn primary big" onclick={togglePause}>Riprendi</button>
+    {:else}
+      <div class="main-buttons">
+        {#each def.outcomes as o (o)}
+          <button
+            class="btn big {o}"
+            disabled={o === 'pass' && left === 0}
+            onclick={() => answer(o)}>{label(o)}</button>
+        {/each}
+      </div>
+      <div class="small-row">
+        {#if confirming}
+          <span>Segnalare la parola?</span>
+          <button class="btn small" onclick={report}>Sì, segnala</button>
+          <button class="btn small" onclick={() => (confirming = false)}>Annulla</button>
+        {:else}
+          <button class="btn small" onclick={() => (confirming = true)}>Segnala parola</button>
+          <button class="btn small" onclick={togglePause}>Pausa</button>
+        {/if}
+      </div>
+    {/if}
+  </section>
+</main>
+
+<style>
+  .turn { display: flex; flex-direction: column; min-height: 100vh; padding: 0.75rem; gap: 0.5rem; }
+  header { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; color: #9ca3af; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 1.3rem; color: #e5e7eb; }
+  .word-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; }
+  .word { font-size: 3.2rem; font-weight: 800; line-height: 1.1; margin: 0; word-break: break-word; }
+  .paused { font-size: 2.5rem; color: #9ca3af; margin: 0; }
+  .forbidden { list-style: none; margin: 0; padding: 0; font-size: 1.6rem; color: #fca5a5; display: flex; flex-direction: column; gap: 0.25rem; }
+  .actions { display: flex; flex-direction: column; gap: 0.75rem; }
+  .main-buttons { display: flex; flex-direction: column; gap: 1rem; }
+  .big { min-height: 88px; font-size: 1.6rem; }
+  .big.correct { background: #15803d; }
+  .big.pass { background: #374151; }
+  .big.taboo { background: #b91c1c; }
+  .small-row { display: flex; gap: 0.75rem; align-items: center; justify-content: center; }
+  .small-row span { font-size: 0.9rem; color: #d1d5db; }
+  .btn.small { min-height: 48px; font-size: 0.9rem; padding: 0.4rem 0.75rem; }
+</style>
