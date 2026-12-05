@@ -1,6 +1,6 @@
 {
   "id": "luoghi",
-  "name": "📍 Posti",
+  "name": "Posti",
   "words": [
     {"w":"Spiaggia","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["mare","sabbia","ombrellone","sole","costume"]},
     {"w":"Montagna","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["vetta","neve","alta","sciare","scalare"]},

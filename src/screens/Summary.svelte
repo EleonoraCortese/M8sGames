@@ -25,7 +25,7 @@
 </script>
 
 <main>
-  <h1>📝 Riepilogo del turno</h1>
+  <h1>Riepilogo del turno</h1>
   <p class="who">{name}</p>
   <ul class="list">
     {#each session.turn as en, i (i)}
@@ -47,13 +47,13 @@
 <style>
   .who { color: var(--accent-soft); font-size: 1.4rem; margin: 0 0 0.5rem; }
   .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-  .row { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: #1f2937; font-size: 1.2rem; text-align: left; }
+  .row { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: var(--surface); font-size: 1.2rem; text-align: left; }
   .row.correct .o { color: #86efac; }
   .row.taboo .o { color: #fca5a5; }
-  .row.pass .o { color: #9ca3af; }
+  .row.pass .o { color: var(--muted); }
   .w { font-weight: 700; overflow-wrap: break-word; word-break: normal; hyphens: none; }
   .o { font-size: 0.9rem; }
-  .late { font-weight: 400; font-size: 0.8rem; color: #9ca3af; }
-  .empty { color: #9ca3af; }
+  .late { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+  .empty { color: var(--muted); }
   .total { font-size: 2.4rem; font-weight: 800; margin: 0.5rem 0 1rem; }
 </style>

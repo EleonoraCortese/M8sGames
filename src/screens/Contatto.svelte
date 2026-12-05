@@ -30,7 +30,7 @@
 </script>
 
 <main>
-  <h1>🔤 1-2-3 Contatto</h1>
+  <h1>1-2-3 Contatto</h1>
   {#if app.contatto.word === null}
     <form onsubmit={confirm}>
       <label for="secret">Custode, scrivi la parola segreta</label>
@@ -77,15 +77,15 @@
 <style>
   form { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
   label { font-size: 1.3rem; }
-  input { font-size: 1.6rem; padding: 0.8rem; border-radius: 0.75rem; border: 2px solid #4b5563; background: #111827; color: inherit; }
+  input { font-size: 1.6rem; padding: 0.8rem; border-radius: 0.75rem; border: 2px solid #404040; background: #0a0a0a; color: inherit; }
   /* Tiles are sized from the board width so a word of ~14 letters stays on one line at 335px. */
   .board { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 1rem 0 1.5rem; }
   .word {
     --tile: clamp(20px, calc((100cqi - (var(--n) - 1) * 4px) / var(--n)), 56px);
     display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%;
   }
-  .tile { width: var(--tile); height: calc(var(--tile) * 1.3); padding: 0; font-size: calc(var(--tile) * 0.6); font-weight: 700; border-radius: calc(var(--tile) * 0.18); border: 2px solid #6b7280; background: #1f2937; color: inherit; cursor: pointer; }
-  .tile.found { background: var(--accent); border-color: var(--accent-soft); color: #fff; }
+  .tile { width: var(--tile); height: calc(var(--tile) * 1.3); padding: 0; font-size: calc(var(--tile) * 0.6); font-weight: 700; border-radius: calc(var(--tile) * 0.18); border: 2px solid #737373; background: var(--surface); color: inherit; cursor: pointer; }
+  .tile.found { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .punct { display: inline-flex; align-items: center; font-size: calc(var(--tile) * 0.6); font-weight: 700; }
   .btn + .btn, p + .btn, .board + .btn { margin-top: 0.75rem; }
   .back { margin-top: 1rem; }

@@ -1,6 +1,6 @@
 {
   "id": "cibo",
-  "name": "🍕 Cibo",
+  "name": "Cibo",
   "words": [
     {"w":"Pizza","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["forno","mozzarella","Napoli","margherita","pomodoro"]},
     {"w":"Spaghetti","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["forchetta","pasta","lunghi","carbonara","arrotolare"]},

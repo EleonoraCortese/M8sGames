@@ -139,7 +139,7 @@ describe('dictionary', () => {
 
   it('exposes categories and words with cat', () => {
     expect(CATEGORIES.length).toBe(FILES.length);
-    expect(CATEGORIES[0]).toEqual({ id: 'animali', name: '🐾 Animali' });
+    expect(CATEGORIES[0]).toEqual({ id: 'animali', name: 'Animali' });
     expect(BASE_WORDS.length).toBe(FILES.reduce((n, f) => n + f.words.length, 0));
     expect(BASE_WORDS.every((w) => CATEGORIES.some((c) => c.id === w.cat))).toBe(true);
   });

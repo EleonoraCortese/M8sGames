@@ -1,25 +1,26 @@
 import type { GameId } from '../types';
+import type { IconName } from '../../components/Icon.svelte';
 
 export interface GameTheme {
-  icon: string;
-  /** Colore pieno: pulsanti principali, caselle attive (testo bianco sopra). */
+  icon: IconName;
+  /** Colore pieno e acceso: tessere, carta della parola, pulsante principale. */
   accent: string;
-  /** Colore chiaro: testi evidenziati e bordi su sfondo scuro. */
-  soft: string;
+  /** Testo scuro da usare sopra il colore pieno. */
+  ink: string;
 }
 
 export const THEMES: Record<GameId, GameTheme> = {
-  mimo: { icon: '🎭', accent: '#ea580c', soft: '#fdba74' },
-  disegno: { icon: '🎨', accent: '#0284c7', soft: '#7dd3fc' },
-  taboo: { icon: '🤐', accent: '#db2777', soft: '#f9a8d4' },
-  intesa: { icon: '🤝', accent: '#059669', soft: '#6ee7b7' },
-  fronte: { icon: '🤳', accent: '#7c3aed', soft: '#c4b5fd' },
-  contatto: { icon: '🔤', accent: '#ca8a04', soft: '#fde047' },
+  mimo: { icon: 'hand-stop', accent: '#fb923c', ink: '#431407' },
+  disegno: { icon: 'pencil', accent: '#38bdf8', ink: '#082f49' },
+  taboo: { icon: 'message-off', accent: '#f472b6', ink: '#500724' },
+  intesa: { icon: 'users', accent: '#34d399', ink: '#022c22' },
+  fronte: { icon: 'device-mobile', accent: '#a78bfa', ink: '#2e1065' },
+  contatto: { icon: 'letter-case', accent: '#facc15', ink: '#422006' },
 };
 
 /** Variabili CSS da applicare al contenitore della schermata. */
 export function themeStyle(game: GameId | null | undefined): string {
   if (!game) return '';
   const t = THEMES[game];
-  return `--accent: ${t.accent}; --accent-soft: ${t.soft};`;
+  return `--accent: ${t.accent}; --accent-ink: ${t.ink}; --accent-soft: ${t.accent};`;
 }

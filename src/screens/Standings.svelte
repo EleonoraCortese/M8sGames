@@ -20,7 +20,7 @@
 </script>
 
 <main>
-  <h1>{finished ? '🏆 Partita finita' : '📊 Classifica'}</h1>
+  <h1>{finished ? 'Partita finita' : 'Classifica'}</h1>
   {#if finished}
     <p class="winner">
       {winners.length > 1 ? 'Pareggio tra' : 'Vince'}
@@ -47,7 +47,7 @@
   .winner { font-size: 1.5rem; }
   .winner strong { display: block; font-size: 2.2rem; color: #fcd34d; }
   .rank { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-  .rank li { display: flex; justify-content: space-between; padding: 0.9rem 1.2rem; background: #1f2937; border-radius: 0.75rem; font-size: 1.4rem; }
+  .rank li { display: flex; justify-content: space-between; padding: 0.9rem 1.2rem; background: var(--surface); border-radius: 0.75rem; font-size: 1.4rem; }
   .next { font-size: 1.3rem; color: var(--accent-soft); }
   .btn + .btn { margin-top: 0.75rem; }
 </style>

@@ -28,5 +28,5 @@
   .exit-confirm { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
   .danger { background: #b91c1c; color: #fff; }
   .small { flex: 1; min-height: 52px; font-size: 0.8rem; line-height: 1.15; padding: 0.3rem 0.5rem; }
-  .exit { margin-top: 0.75rem; background: transparent; border: 2px solid #4b5563; min-height: 56px; font-size: 1rem; }
+  .exit { margin-top: 0.75rem; background: transparent; border: 2px solid #404040; min-height: 56px; font-size: 1rem; }
 </style>

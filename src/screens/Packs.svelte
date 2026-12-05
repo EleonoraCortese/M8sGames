@@ -106,7 +106,7 @@
     <button class="btn primary" disabled={!!reason} onclick={save}>Salva</button>
     <button class="btn" onclick={() => (editing = false)}>Annulla</button>
   {:else}
-    <h1>📦 Pacchetti</h1>
+    <h1>Pacchetti</h1>
     {#if app.packs.length === 0}
       <p class="hint">Nessun pacchetto personalizzato.</p>
     {/if}
@@ -133,12 +133,12 @@
 
 <style>
   label, .label { font-size: 1.3rem; margin: 0.75rem 0 0.25rem; display: block; }
-  input, textarea { width: 100%; box-sizing: border-box; font-size: 1.2rem; padding: 0.8rem; border-radius: 0.75rem; border: 2px solid #4b5563; background: #111827; color: inherit; font-family: inherit; }
+  input, textarea { width: 100%; box-sizing: border-box; font-size: 1.2rem; padding: 0.8rem; border-radius: 0.75rem; border: 2px solid #404040; background: #0a0a0a; color: inherit; font-family: inherit; }
   .games { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .chip { min-height: 3rem; }
   .hint { opacity: 0.75; margin: 0.25rem 0; }
   .count { font-weight: bold; }
   .warn { color: #fbbf24; font-weight: bold; }
-  .pack { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; border-radius: 0.75rem; background: #1f2937; }
+  .pack { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; border-radius: 0.75rem; background: var(--surface); }
   .pack strong { font-size: 1.3rem; }
 </style>

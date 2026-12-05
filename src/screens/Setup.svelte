@@ -2,6 +2,7 @@
   import type { Difficulty, Outcome, WordGame } from '../lib/types';
   import { GAMES } from '../lib/games/registry';
   import { THEMES } from '../lib/games/theme';
+  import Icon from '../components/Icon.svelte';
   import { newSession, validateSetup, type GameSettings } from '../lib/games/session';
   import { buildPool } from '../lib/words/picker';
   import { CATEGORIES } from '../lib/words/dictionary';
@@ -96,8 +97,12 @@
 </script>
 
 <main class="setup">
-  <button class="back" onclick={() => (app.screen = 'home')}>← Indietro</button>
-  <h1>{THEMES[game].icon} {def.name}</h1>
+  <button class="back" onclick={() => (app.screen = 'home')}><Icon name="arrow-left" /> Indietro</button>
+  <div class="hero">
+    <Icon name={THEMES[game].icon} size="2rem" />
+    <h1>{def.name}</h1>
+    <p>{def.description}</p>
+  </div>
 
   <h2>{def.mode === 'teams' ? 'Squadre' : 'Giocatori'}</h2>
   {#each participants as _, i (i)}
@@ -192,22 +197,25 @@
 
 <style>
   .setup { text-align: left; }
-  .back { background: none; border: 0; padding: 0.5rem 0; color: var(--accent-soft); font-size: 1rem; }
+  .back { background: none; border: 0; padding: 0.5rem 0; color: var(--muted); font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .hero { background: var(--accent); color: var(--accent-ink); border-radius: 1.4rem; padding: 1.1rem 1.1rem 1rem; margin: 0.25rem 0 0.5rem; }
+  .hero h1 { margin: 0.4rem 0 0.25rem; font-size: 1.9rem; line-height: 1.05; }
+  .hero p { margin: 0; font-size: 0.85rem; line-height: 1.35; opacity: 0.85; }
   .row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
   input:not([type='checkbox']):not([type='range']), select {
     flex: 1; min-height: 48px; padding: 0 0.75rem; font: inherit; color: inherit;
-    background: #1f2937; border: 1px solid #4b5563; border-radius: 0.75rem; min-width: 0;
+    background: var(--surface); border: 1px solid #404040; border-radius: 0.75rem; min-width: 0;
   }
   input[type='range'] { width: 100%; }
-  .small { min-width: 48px; border: 0; border-radius: 0.75rem; background: #374151; }
+  .small { min-width: 48px; border: 0; border-radius: 0.75rem; background: var(--surface-2); }
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .chip { position: relative; }
   .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
   .chip span {
-    display: block; padding: 0.7rem 1rem; border-radius: 999px; background: #1f2937;
-    border: 2px solid #4b5563;
+    display: block; padding: 0.7rem 1rem; border-radius: 999px; background: var(--surface);
+    border: 2px solid #404040;
   }
-  .chip input:checked + span { background: var(--accent); border-color: var(--accent-soft); }
+  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.5rem 0; }
   .field input { max-width: 6rem; }
   .cancel { margin-top: 0.75rem; }

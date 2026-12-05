@@ -1,6 +1,6 @@
 {
   "id": "universita",
-  "name": "📚 Uni",
+  "name": "Uni",
   "words": [
     {"w":"Esame","d":1,"g":["mimo","taboo","intesa"],"t":["voto","prof","studiare","appello","orale"]},
     {"w":"Sessione","d":1,"g":["taboo","intesa"],"t":["esami","gennaio","giugno","studiare","appelli"]},

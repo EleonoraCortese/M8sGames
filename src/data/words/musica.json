@@ -1,6 +1,6 @@
 {
   "id": "musica",
-  "name": "🎵 Musica",
+  "name": "Musica",
   "words": [
     {"w":"Chitarra","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["corde","strumento","suonare","acustica","elettrica"]},
     {"w":"Pianoforte","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["tasti","bianchi","neri","strumento","suonare"]},

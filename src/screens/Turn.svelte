@@ -22,7 +22,7 @@
   let lockedUntil = 0; // double-tap guard: answers ignored until this time
 
   const wordText = $derived(session.current ? session.current.w + (session.current.d === 3 ? ' ★' : '') : '');
-  const wordSize = $derived(fitFontSize(wordText, 3.2, areaWidth));
+  const wordSize = $derived(fitFontSize(wordText, 3.2, Math.max(0, areaWidth - 40))); // 40px = padding della carta
   const forbidden = $derived(def.showForbidden ? (session.current?.t ?? []) : []);
 
   const ms = $derived(session.timer ? remainingMs(session.timer, now) : 0);
@@ -151,21 +151,21 @@
     padding: calc(0.5rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right))
       calc(0.5rem + env(safe-area-inset-bottom)) calc(0.75rem + env(safe-area-inset-left));
   }
-  header { flex: none; display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; color: #9ca3af; }
-  .clock { font-variant-numeric: tabular-nums; font-size: 1.2rem; color: #e5e7eb; }
-  .word-area { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0.6rem; }
+  header { flex: none; display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; color: var(--muted); }
+  .clock { font-variant-numeric: tabular-nums; font-size: 1.2rem; color: #e5e5e5; }
+  .word-area { flex: 1 1 0; min-height: 0; overflow: hidden; background: var(--accent); color: var(--accent-ink); border-radius: 1.6rem; padding: 1rem; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0.6rem; }
   /* Size comes from fitFontSize: words shrink instead of breaking; break inside a word only as a last resort. */
   .word { font-weight: 800; line-height: 1.1; margin: 0; overflow-wrap: break-word; word-break: normal; hyphens: none; }
-  .paused { font-size: 2.5rem; color: #9ca3af; margin: 0; }
-  .forbidden { list-style: none; margin: 0; padding: 0; font-size: 1.4rem; line-height: 1.2; color: #fca5a5; display: grid; grid-template-columns: 1fr; gap: 0.15rem 0.75rem; }
+  .paused { font-size: 2.5rem; margin: 0; opacity: 0.6; }
+  .forbidden { list-style: none; margin: 0; padding: 0; font-size: 1.4rem; line-height: 1.2; color: inherit; font-weight: 600; opacity: 0.8; text-decoration: line-through; text-decoration-thickness: 2px; display: grid; grid-template-columns: 1fr; gap: 0.15rem 0.75rem; }
   .forbidden.two { grid-template-columns: 1fr 1fr; font-size: 1.05rem; }
   .actions { flex: none; display: flex; flex-direction: column; gap: 0.5rem; }
   .main-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
   .big { min-height: 68px; font-size: 1.4rem; padding: 0.4rem 1rem; }
-  .big.correct { background: #15803d; }
-  .big.pass { background: #374151; }
-  .big.taboo { background: #b91c1c; }
+  .big.correct { background: #fafafa; color: #0a0a0a; }
+  .big.pass { background: var(--surface-2); }
+  .big.taboo { background: #ef4444; color: #fff; }
   .small-row { display: flex; gap: 0.5rem; align-items: center; justify-content: center; }
-  .small-row span { font-size: 0.8rem; color: #d1d5db; }
+  .small-row span { font-size: 0.8rem; color: #d4d4d4; }
   .btn.small { flex: 1; min-height: 52px; font-size: 0.8rem; line-height: 1.15; padding: 0.3rem 0.5rem; }
 </style>
