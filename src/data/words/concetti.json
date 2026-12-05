@@ -87,7 +87,7 @@
     {"w":"Speranza","d":2,"g":["taboo","intesa"],"t":["illusione","futuro","fiducia","ottimismo","attesa"]},
     {"w":"Rimpianto","d":3,"g":["taboo","intesa"],"t":["passato","pentirsi","occasione","persa","errore"]},
     {"w":"Solitudine","d":2,"g":["taboo","intesa"],"t":["abbandono","isolamento","compagnia","triste","nessuno"]},
-    {"w":"Saggezza","d":3,"g":["taboo","intesa"],"t":["esperienza","anziano","saggio","conoscenza","consiglio"]},
+    {"w":"Saggezza","d":3,"g":["taboo","intesa"],"t":["esperienza","anziano","vecchio","conoscenza","consiglio"]},
     {"w":"Generosità","d":2,"g":["taboo","intesa"],"t":["dare","donare","altruismo","regalare","avaro"]},
     {"w":"Avarizia","d":3,"g":["taboo","intesa"],"t":["tirchio","soldi","spendere","Paperone","taccagno"]},
     {"w":"Ottimismo","d":3,"g":["taboo","intesa"],"t":["positivo","bicchiere","mezzo","pieno","pessimismo"]},

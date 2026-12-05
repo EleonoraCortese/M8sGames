@@ -44,7 +44,7 @@
     {"w":"Gol","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["rete","porta","calcio","segnare","esultare"]},
     {"w":"Rigore","d":2,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["dischetto","portiere","calcio","fallo","tiro"]},
     {"w":"Fuorigioco","d":3,"g":["taboo","intesa","fronte"],"t":["arbitro","guardalinee","bandierina","attaccante","VAR"]},
-    {"w":"Portiere","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["porta","parare","guanti","calcio","Buffon"]},
+    {"w":"Portiere","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["papera","parare","guanti","calcio","Buffon"]},
     {"w":"Cartellino rosso","d":2,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["espulsione","arbitro","fallo","giallo","uscire"]},
     {"w":"Allenatore","d":2,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["squadra","panchina","mister","tattica","calcio"]},
     {"w":"Tifoso","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["stadio","squadra","sciarpa","curva","ultras"]},

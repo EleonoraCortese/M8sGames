@@ -51,7 +51,7 @@
     {"w":"Pinocchio","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["burattino","naso","bugie","Geppetto","Collodi"]},
     {"w":"Cenerentola","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["scarpetta","principe","mezzanotte","zucca","matrigna"]},
     {"w":"Biancaneve","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["nani","mela","strega","specchio","principe"]},
-    {"w":"La Bella e la Bestia","d":2,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["rosa","castello","Disney","principe","Belle"]},
+    {"w":"La Bella e la Bestia","d":2,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["rosa","castello","Disney","principe","maledizione"]},
     {"w":"Toy Story","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["Woody","Buzz","giocattoli","Pixar","Andy"]},
     {"w":"Alla ricerca di Nemo","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["pesce","pagliaccio","Dory","oceano","Pixar"]},
     {"w":"Up","d":3,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["palloncini","casa","anziano","Pixar","volare"]},
@@ -69,7 +69,7 @@
     {"w":"Affari tuoi","d":2,"g":["mimo","taboo","intesa","fronte"],"t":["pacchi","Dottore","Rai","offerta","concorrente"]},
     {"w":"Netflix","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["serie","streaming","abbonamento","film","binge"]},
     {"w":"Oscar","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["statuetta","premio","Hollywood","attori","notte"]},
-    {"w":"Cartone animato","d":1,"g":["mimo","taboo","intesa","fronte"],"t":["disegni","bambini","Disney","anime","tv"]},
+    {"w":"Cartone animato","d":1,"g":["mimo","taboo","intesa","fronte"],"t":["disegni","bambini","Disney","Pixar","tv"]},
     {"w":"Sequel","d":3,"g":["taboo","intesa"],"t":["seguito","film","capitolo","secondo","continuazione"]},
     {"w":"Spoiler","d":1,"g":["taboo","intesa"],"t":["rivelare","finale","trama","rovinare","anticipare"]},
     {"w":"Trailer","d":2,"g":["taboo","intesa"],"t":["anteprima","film","video","promo","cinema"]},
@@ -96,7 +96,7 @@
     {"w":"Mission Impossible","d":2,"g":["mimo","taboo","intesa","fronte"],"t":["Cruise","spia","Hunt","maschera","agente"]},
     {"w":"Peaky Blinders","d":3,"g":["taboo","intesa","fronte"],"t":["Shelby","Birmingham","cappello","lametta","gang"]},
     {"w":"Bridgerton","d":3,"g":["taboo","intesa","fronte"],"t":["Netflix","regency","duca","balli","Lady"]},
-    {"w":"Emily in Paris","d":3,"g":["taboo","intesa","fronte"],"t":["Netflix","Parigi","marketing","americana","moda"]},
+    {"w":"Emily in Paris","d":3,"g":["taboo","intesa","fronte"],"t":["Netflix","Francia","marketing","americana","moda"]},
     {"w":"The Crown","d":3,"g":["taboo","intesa","fronte"],"t":["regina","Elisabetta","Netflix","monarchia","Inghilterra"]},
     {"w":"Il Commissario Montalbano","d":2,"g":["taboo","intesa","fronte"],"t":["Vigata","Zingaretti","Camilleri","Sicilia","Catarella"]}
   ]

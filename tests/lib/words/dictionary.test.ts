@@ -61,6 +61,35 @@ describe('validateDictionary', () => {
     expect(errs.some((e) => e.includes('"Mare"'))).toBe(false);
   });
 
+  it('compares forbidden words with each word of a multi-word entry', () => {
+    const errs = entryErrors([
+      file('a', [
+        taboo('Gin tonic', ['tonica', 'cocktail', 'lime', 'ginepro']),
+        taboo('Dita dei piedi', ['piede', 'alluce', 'mignolo', 'scarpe']),
+        taboo('Ferro da stiro', ['stirare', 'vestiti', 'pieghe', 'vapore']),
+        taboo('Torre di Pisa', ['pendente', 'storta', 'Toscana', 'inclinata']),
+      ]),
+    ]);
+    expect(errs.some((e) => e.includes('"Gin tonic"') && e.includes('tonica'))).toBe(true);
+    expect(errs.some((e) => e.includes('"Dita dei piedi"') && e.includes('piede'))).toBe(true);
+    expect(errs.some((e) => e.includes('"Ferro da stiro"') && e.includes('stirare'))).toBe(true);
+    expect(errs.some((e) => e.includes('"Torre di Pisa"'))).toBe(false);
+  });
+
+  it('flags forbidden words sharing a 4-letter stem with a word of the entry', () => {
+    const errs = entryErrors([
+      file('a', [
+        taboo('Portiere', ['porta', 'parare', 'guanti', 'calcio']),
+        taboo('Cubista', ['cubo', 'discoteca', 'ballare', 'palco']),
+        taboo('Ombrellone', ['ombra', 'spiaggia', 'sole', 'sabbia']),
+      ]),
+    ]);
+    expect(errs.some((e) => e.includes('"Portiere"') && e.includes('porta'))).toBe(true);
+    expect(errs.some((e) => e.includes('"Cubista"') && e.includes('cubo'))).toBe(true);
+    expect(errs.some((e) => e.includes('"Ombrellone"') && e.includes('ombra'))).toBe(true);
+    expect(errs.filter((e) => /guanti|discoteca|spiaggia|sole/.test(e))).toEqual([]);
+  });
+
   it('flags taboo entries without 4-5 forbidden words', () => {
     const errs = entryErrors([
       file('a', [

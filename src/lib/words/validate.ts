@@ -14,12 +14,34 @@ const MIN_DIFFICULTY_SHARE = 0.2;
 /** Solo lettere/cifre della forma normalizzata, per i confronti con le parole vietate. */
 const letters = (s: string) => normalizeKey(s).replace(/[^a-z0-9]/g, '');
 
-function forbiddenClash(word: string, forbidden: string): boolean {
-  const a = letters(word);
-  const b = letters(forbidden);
+/** Contenimento reciproco o prime `n` lettere uguali (se entrambe lunghe almeno `n`). */
+function similar(a: string, b: string, n: number): boolean {
   if (!a || !b) return false;
   if (a.includes(b) || b.includes(a)) return true;
-  return a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5);
+  return a.length >= n && b.length >= n && a.slice(0, n) === b.slice(0, n);
+}
+
+/** Parole significative della voce (esclusi articoli/preposizioni e frammenti sotto 3 lettere). */
+const tokensOf = (word: string) =>
+  normalizeKey(word)
+    .split(/[\s']+/)
+    .filter((t) => !BANNED.has(t))
+    .map(letters)
+    .filter((t) => t.length >= 3);
+
+function forbiddenClash(word: string, forbidden: string): boolean {
+  const b = letters(forbidden);
+  if (similar(letters(word), b, 5)) return true;
+  // Ogni parola della voce: contenimento, prefisso di 5 lettere e radice comune di 4.
+  return tokensOf(word).some((t) => similar(t, b, 4) || sharedStem(t, b));
+}
+
+/** Radice (senza vocale finale, almeno 3 lettere) di una parola che è prefisso dell'altra: cubo/cubista. */
+function sharedStem(a: string, b: string): boolean {
+  const stem = (s: string) => s.replace(/[aeiou]$/, '');
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  const s = stem(short);
+  return s.length >= 3 && s !== short && long.startsWith(s);
 }
 
 /** Valida i file del dizionario. Restituisce la lista degli errori (vuota = ok). */

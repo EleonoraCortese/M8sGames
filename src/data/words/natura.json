@@ -15,7 +15,7 @@
     {"w":"Terremoto","d":2,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["scossa","Richter","tremare","sismico","crollo"]},
     {"w":"Albero","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["foglie","tronco","rami","radici","bosco"]},
     {"w":"Fiore","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["petali","profumo","giardino","stelo","margherita"]},
-    {"w":"Rosa","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["fiore","spine","rossa","petali","amore"]},
+    {"w":"Rosa","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["fiore","spine","bouquet","petali","amore"]},
     {"w":"Girasole","d":2,"g":["disegno","taboo","intesa","fronte"],"t":["giallo","semi","fiore","estate","campo"]},
     {"w":"Cactus","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["spine","deserto","pianta","acqua","Messico"]},
     {"w":"Foglia","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["albero","verde","autunno","cadere","ramo"]},
@@ -47,7 +47,7 @@
     {"w":"Conchiglia","d":2,"g":["disegno","taboo","intesa","fronte"],"t":["mare","spiaggia","guscio","mollusco","suono"]},
     {"w":"Sabbia","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["spiaggia","deserto","granelli","castello","mare"]},
     {"w":"Erba","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["prato","verde","tagliare","giardino","canna"]},
-    {"w":"Muschio","d":3,"g":["disegno","taboo","intesa","fronte"],"t":["verde","umido","alberi","presepe","nord"]},
+    {"w":"Muschio","d":3,"g":["disegno","taboo","intesa"],"t":["verde","umido","alberi","presepe","nord"]},
     {"w":"Quadrifoglio","d":2,"g":["disegno","taboo","intesa","fronte"],"t":["fortuna","prato","foglie","quattro","irlandese"]},
     {"w":"Palma","d":2,"g":["disegno","taboo","intesa","fronte"],"t":["cocco","tropicale","spiaggia","albero","datteri"]},
     {"w":"Quercia","d":3,"g":["disegno","taboo","intesa","fronte"],"t":["ghiande","albero","robusta","legno","bosco"]},
@@ -71,7 +71,7 @@
     {"w":"Riscaldamento globale","d":3,"g":["taboo","intesa"],"t":["clima","temperatura","ghiacciai","CO2","Greta"]},
     {"w":"Marea","d":3,"g":["disegno","taboo","intesa","fronte"],"t":["oceano","Luna","alta","bassa","onde"]},
     {"w":"Stalattite","d":3,"g":["disegno","taboo","intesa","fronte"],"t":["grotta","goccia","calcare","soffitto","punta"]},
-    {"w":"Geyser","d":3,"g":["disegno","taboo","intesa","fronte"],"t":["acqua","getto","calda","Islanda","vapore"]},
+    {"w":"Geyser","d":3,"g":["disegno","taboo","intesa"],"t":["acqua","getto","calda","Islanda","vapore"]},
     {"w":"Fossile","d":3,"g":["disegno","taboo","intesa","fronte"],"t":["dinosauri","pietra","antico","scheletro","museo"]},
     {"w":"Diamante","d":2,"g":["disegno","taboo","intesa","fronte"],"t":["gioiello","anello","prezioso","brillante","carbonio"]},
     {"w":"Oro","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["metallo","prezioso","giallo","lingotto","medaglia"]},
@@ -83,6 +83,6 @@
     {"w":"Prato","d":1,"g":["disegno","taboo","intesa","fronte"],"t":["erba","verde","fiori","campo","picnic"]},
     {"w":"Margherita","d":2,"g":["disegno","taboo","intesa","fronte"],"t":["fiore","petali","m'ama","bianca","gialla"]},
     {"w":"Tulipano","d":2,"g":["disegno","taboo","intesa","fronte"],"t":["Olanda","fiore","bulbo","colorato","primavera"]},
-    {"w":"Edera","d":3,"g":["disegno","taboo","intesa","fronte"],"t":["rampicante","muro","verde","foglie","velenosa"]}
+    {"w":"Edera","d":3,"g":["disegno","taboo","intesa"],"t":["rampicante","muro","verde","foglie","velenosa"]}
   ]
 }
