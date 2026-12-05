@@ -1,14 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
+import * as device from '../../src/lib/device';
 import App from '../../src/App.svelte';
 import { app, resetApp } from '../../src/lib/store.svelte';
 import { GAMES } from '../../src/lib/games/registry';
 import { newSession, type GameSettings } from '../../src/lib/games/session';
 import type { WordGame } from '../../src/lib/types';
 
+const release = vi.hoisted(() => vi.fn());
 vi.mock('../../src/lib/device', () => ({
-  keepAwake: vi.fn(async () => () => {}),
+  keepAwake: vi.fn(async () => release),
   buzz: vi.fn(),
   beep: vi.fn(),
   primeAudio: vi.fn(),
@@ -41,6 +43,7 @@ function start(game: WordGame, over: Partial<GameSettings> = {}) {
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.useFakeTimers();
   localStorage.clear();
   resetApp();
@@ -78,13 +81,22 @@ describe('game flow', () => {
     vi.advanceTimersByTime(31_000);
     flushSync();
     expect(screen.getByText('Riepilogo del turno')).toBeTruthy();
+    expect(device.buzz).toHaveBeenCalledTimes(1);
+    expect(device.beep).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(10_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    flushSync();
+    expect(device.buzz).toHaveBeenCalledTimes(1);
+    expect(device.beep).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('button').filter((b) => /Indovinata/.test(b.textContent ?? ''))).toHaveLength(2);
     expect(screen.getByText('+2 punti')).toBeTruthy();
 
     // tap an outcome: correct -> pass
     const rows = screen.getAllByRole('button').filter((b) => /Indovinata/.test(b.textContent ?? ''));
     await fireEvent.click(rows[0]);
-    expect(screen.getByText('+1 punti')).toBeTruthy();
+    expect(screen.getByText('+1 punto')).toBeTruthy();
 
     await click('Conferma');
     expect(screen.getByText('Classifica')).toBeTruthy();
@@ -112,9 +124,12 @@ describe('game flow', () => {
     await click(/Passa/);
     expect(pass().disabled).toBe(true);
     const hist = Object.keys(app.history).length;
+    const cur = app.session!.current!.w;
+    pass().removeAttribute('disabled'); // bypass the UI guard to exercise the handler guard
     await fireEvent.click(pass());
     expect(Object.keys(app.history).length).toBe(hist);
     expect(app.session?.turn).toHaveLength(1);
+    expect(app.session?.current?.w).toBe(cur);
   });
 
   it('report asks confirmation, reports, and skips without outcome', async () => {

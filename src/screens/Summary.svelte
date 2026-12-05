@@ -18,7 +18,8 @@
     app.session = editOutcome(s, i, next);
   }
   function fmt(n: number): string {
-    return n < 0 ? `−${-n} punti` : `+${n} punti`;
+    const a = Math.abs(n);
+    return `${n < 0 ? "−" : "+"}${a} ${a === 1 ? "punto" : "punti"}`;
   }
 </script>
 

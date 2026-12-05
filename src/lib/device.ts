@@ -72,7 +72,7 @@ function getCtx(): AudioContext | null {
 /** Create/resume the AudioContext from a user gesture so iOS allows sound later. */
 export function primeAudio(): void {
   try {
-    void getCtx()?.resume();
+    void getCtx()?.resume().catch(() => {});
   } catch {
     // ignore
   }
@@ -82,7 +82,7 @@ export function beep(): void {
   try {
     const c = getCtx();
     if (!c) return;
-    void c.resume();
+    void c.resume().catch(() => {});
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.type = 'square';

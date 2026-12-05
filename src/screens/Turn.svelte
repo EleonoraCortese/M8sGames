@@ -146,5 +146,5 @@
   .big.taboo { background: #b91c1c; }
   .small-row { display: flex; gap: 0.75rem; align-items: center; justify-content: center; }
   .small-row span { font-size: 0.9rem; color: #d1d5db; }
-  .btn.small { min-height: 48px; font-size: 0.9rem; padding: 0.4rem 0.75rem; }
+  .btn.small { min-height: 64px; font-size: 0.9rem; padding: 0.4rem 0.75rem; }
 </style>
