@@ -38,6 +38,10 @@ export function validateSetup(s: GameSettings): string | null {
   if (!(s.seconds >= 10 && s.seconds <= 300)) return 'La durata deve essere tra 10 e 300 secondi';
   if (s.categories.length === 0) return 'Scegli almeno una categoria';
   if (s.difficulties.length === 0) return 'Scegli almeno una difficoltÃ ';
+  if (!Number.isInteger(s.end.value) || s.end.value < 1) return 'Il traguardo deve essere almeno 1';
+  if (!Object.values(s.points).every((v) => Number.isInteger(v))) return 'I punti devono essere numeri interi';
+  if (s.maxPasses !== undefined && !(Number.isInteger(s.maxPasses) && s.maxPasses >= 0))
+    return 'I passi devono essere 0 o più';
   return null;
 }
 

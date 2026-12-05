@@ -14,8 +14,15 @@
   let participants = $state<string[]>(last?.participants ?? [`${label} 1`, `${label} 2`]);
   let seconds = $state(last?.seconds ?? def.defaultSeconds);
   let difficulties = $state<Difficulty[]>(last?.difficulties ?? [1, 2, 3]);
+  const baseIds = CATEGORIES.map((c) => c.id);
+  const packIds = app.packs.map((p) => p.id);
   let categories = $state<string[]>(
-    last?.categories ?? [...CATEGORIES.map((c) => c.id), ...app.packs.map((p) => p.id)],
+    last
+      ? [
+          ...last.categories.filter((id) => baseIds.includes(id) || packIds.includes(id)),
+          ...packIds.filter((id) => !last.categories.includes(id)),
+        ]
+      : [...baseIds, ...packIds],
   );
   let points = $state({ ...(last?.points ?? def.points) });
   let maxPasses = $state<number | undefined>(last?.maxPasses ?? def.maxPasses);

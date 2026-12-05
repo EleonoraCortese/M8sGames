@@ -51,4 +51,25 @@ describe('Setup', () => {
     expect(app.lastSettings.taboo).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('fg:v1:session')!).settings.game).toBe('taboo');
   });
+
+  it('disables start when the end value is cleared', async () => {
+    render(Setup);
+    await fireEvent.input(screen.getByLabelText('Valore di fine'), { target: { value: '' } });
+    expect(startBtn().disabled).toBe(true);
+    expect(screen.getByText('Il traguardo deve essere almeno 1')).toBeTruthy();
+  });
+
+  it('keeps saved categories, drops stale ids and enables new packs', () => {
+    app.packs = [{ id: 'p-new', name: 'Nuovo', games: ['taboo'], entries: [{ w: 'zzz', t: ['a', 'b', 'c', 'd'] }] }];
+    app.lastSettings.taboo = {
+      game: 'taboo', participants: ['A', 'B'], seconds: 60, difficulties: [1, 2, 3],
+      categories: [CATEGORIES[0].id, 'gone'], points: { correct: 1, pass: 0, taboo: -1 },
+      end: { type: 'score', value: 15 },
+    };
+    render(Setup);
+    const on = (n: string) => (screen.getByRole('checkbox', { name: n }) as HTMLInputElement).checked;
+    expect(on(CATEGORIES[0].name)).toBe(true);
+    expect(on(CATEGORIES[1].name)).toBe(false);
+    expect(on('Nuovo')).toBe(true);
+  });
 });

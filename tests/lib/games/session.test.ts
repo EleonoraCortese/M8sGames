@@ -24,6 +24,17 @@ describe('validateSetup', () => {
     expect(validateSetup(settings({ categories: [] }))).toBeTruthy();
     expect(validateSetup(settings({ difficulties: [] }))).toBeTruthy();
   });
+  it('rejects invalid numeric fields', () => {
+    const bad = (v: unknown) => v as number;
+    expect(validateSetup(settings({ end: { type: 'score', value: bad(null) } }))).toBe('Il traguardo deve essere almeno 1');
+    expect(validateSetup(settings({ end: { type: 'rounds', value: 0 } }))).toBe('Il traguardo deve essere almeno 1');
+    expect(validateSetup(settings({ end: { type: 'score', value: 2.5 } }))).toBe('Il traguardo deve essere almeno 1');
+    expect(validateSetup(settings({ points: { correct: bad(null), pass: 0, taboo: 0 } }))).toBe('I punti devono essere numeri interi');
+    expect(validateSetup(settings({ points: { correct: 1, pass: 0.5, taboo: 0 } }))).toBe('I punti devono essere numeri interi');
+    expect(validateSetup(settings({ maxPasses: bad(null) }))).toBe('I passi devono essere 0 o più');
+    expect(validateSetup(settings({ maxPasses: -1 }))).toBe('I passi devono essere 0 o più');
+    expect(validateSetup(settings({ maxPasses: 0, points: { correct: 1, pass: 0, taboo: -1 } }))).toBeNull();
+  });
   it('accepts valid input', () => {
     expect(validateSetup(settings())).toBeNull();
   });
