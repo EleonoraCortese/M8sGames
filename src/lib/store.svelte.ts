@@ -1,0 +1,82 @@
+import type { ContattoState, CustomPack, GameId, WordEntry, WordGame } from './types';
+import type { GameSettings, Session } from './games/session';
+import type { History } from './words/picker';
+import { buildPool, pickWord } from './words/picker';
+import { packToEntries } from './words/packs';
+import { BASE_WORDS } from './words/dictionary';
+import { normalizeKey } from './normalize';
+import { load, save } from './storage';
+
+export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings';
+
+interface AppState {
+  screen: Screen;
+  setupGame: GameId | null;
+  session: Session | null;
+  history: History;
+  reported: string[];
+  packs: CustomPack[];
+  lastSettings: Partial<Record<WordGame, GameSettings>>;
+  contatto: ContattoState;
+}
+
+function loadState(): AppState {
+  return {
+    screen: 'home',
+    setupGame: null,
+    session: load<Session | null>('session', null),
+    history: load<History>('history', {}),
+    reported: load<string[]>('reported', []),
+    packs: load<CustomPack[]>('packs', []),
+    lastSettings: load<Partial<Record<WordGame, GameSettings>>>('settings', {}),
+    contatto: load<ContattoState>('contatto', { word: null, found: [] }),
+  };
+}
+
+export const app: AppState = $state(loadState());
+
+$effect.root(() => {
+  $effect(() => save('session', $state.snapshot(app.session)));
+  $effect(() => save('history', $state.snapshot(app.history)));
+  $effect(() => save('reported', $state.snapshot(app.reported)));
+  $effect(() => save('packs', $state.snapshot(app.packs)));
+  $effect(() => save('settings', $state.snapshot(app.lastSettings)));
+  $effect(() => save('contatto', $state.snapshot(app.contatto)));
+});
+
+export function allWords(): WordEntry[] {
+  return [...BASE_WORDS, ...app.packs.flatMap(packToEntries)];
+}
+
+export function drawWord(): WordEntry | null {
+  const s = app.session?.settings;
+  if (!s) return null;
+  const pool = buildPool(allWords(), {
+    game: s.game,
+    difficulties: s.difficulties,
+    categories: s.categories,
+    reported: new Set(app.reported),
+  });
+  const word = pickWord(pool, app.history, Date.now());
+  if (word) app.history[normalizeKey(word.w)] = Date.now();
+  return word;
+}
+
+export function reportWord(w: WordEntry): void {
+  const key = normalizeKey(w.w);
+  if (!app.reported.includes(key)) app.reported.push(key);
+}
+
+/** Test helper: restore the initial state (empty storage). */
+export function resetApp(): void {
+  Object.assign(app, {
+    screen: 'home',
+    setupGame: null,
+    session: null,
+    history: {},
+    reported: [],
+    packs: [],
+    lastSettings: {},
+    contatto: { word: null, found: [] },
+  } satisfies AppState);
+}
