@@ -2,7 +2,7 @@
 
 Raccolta di giochi di società da fare in compagnia, tutto in italiano. Funziona interamente sul telefono, senza account e senza connessione: una volta installata, l'app si apre anche offline.
 
-Link: (in arrivo)
+Link: https://eleonoracortese.github.io/M8sGames/
 
 ## I giochi
 
