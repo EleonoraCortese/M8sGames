@@ -41,7 +41,7 @@ export function validateSetup(s: GameSettings): string | null {
   if (!Number.isInteger(s.end.value) || s.end.value < 1) return 'Il traguardo deve essere almeno 1';
   if (!Object.values(s.points).every((v) => Number.isInteger(v))) return 'I punti devono essere numeri interi';
   if (s.maxPasses !== undefined && !(Number.isInteger(s.maxPasses) && s.maxPasses >= 0))
-    return 'I passi devono essere 0 o più';
+    return 'I passi devono essere 0 o piÃ¹';
   return null;
 }
 
