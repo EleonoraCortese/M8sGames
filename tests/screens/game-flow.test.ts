@@ -107,6 +107,21 @@ describe('game flow', () => {
     expect(screen.getByText('Bea')).toBeTruthy();
   });
 
+  it('the word on screen at timeout is credited as late', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    const last = app.session!.current!.w;
+    vi.advanceTimersByTime(31_000);
+    flushSync();
+    expect(screen.getByText('Riepilogo del turno')).toBeTruthy();
+    expect(screen.getByText(last)).toBeTruthy();
+    expect(screen.getByText('(allo scadere)')).toBeTruthy();
+    expect(screen.getByText('+0 punti')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: new RegExp(last) }));
+    expect(screen.getByText('+1 punto')).toBeTruthy();
+  });
+
   it('taboo shows forbidden words', async () => {
     start('taboo');
     render(App);

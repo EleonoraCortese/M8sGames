@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   validateSetup, newSession, beginTurn, recordOutcome, endTurn, editOutcome,
-  confirmSummary, nextTurn, resumeAfterReload, turnPoints, passesLeft, skipCurrent,
+  confirmSummary, nextTurn, resumeAfterReload, turnPoints, passesLeft, skipCurrent, timeUp,
   type GameSettings, type TurnEntry, type Session,
 } from '../../../src/lib/games/session';
 import { GAMES } from '../../../src/lib/games/registry';
@@ -111,7 +111,8 @@ describe('turn flow', () => {
     s = recordOutcome(s, 'pass', w('c'));
     const r = resumeAfterReload(s);
     expect(r.phase).toBe('summary');
-    expect(r.turn).toHaveLength(2);
+    expect(r.turn).toHaveLength(3);
+    expect(r.turn[2]).toEqual({ word: w('c'), outcome: 'pass', late: true });
     expect(resumeAfterReload(r)).toBe(r);
   });
   it('empty pool ends turn', () => {
@@ -150,5 +151,40 @@ describe('turn flow', () => {
     expect(skipCurrent(s, w('b'))).toBe(s);
     const sum = endTurn(beginTurn(s, 0, w('a')));
     expect(skipCurrent(sum, w('b'))).toBe(sum);
+  });
+});
+
+describe('timeUp (late word)', () => {
+  it('records the word on screen as a late pass', () => {
+    let s = beginTurn(newSession(settings()), 0, w('a'));
+    s = recordOutcome(s, 'correct', w('b'));
+    const t = timeUp(s);
+    expect(t.phase).toBe('summary');
+    expect(t.current).toBeNull();
+    expect(t.timer).toBeNull();
+    expect(t.turn).toEqual([e('a', 'correct'), { word: w('b'), outcome: 'pass', late: true }]);
+  });
+  it('is ignored outside turn', () => {
+    const s = newSession(settings());
+    expect(timeUp(s)).toBe(s);
+  });
+  it('late pass scores 0 even with a pass penalty, normal when toggled', () => {
+    const pts = { correct: 1, pass: -1, taboo: -1 };
+    let s = beginTurn(newSession(settings({ points: pts })), 0, w('a'));
+    s = timeUp(s);
+    expect(turnPoints(s.turn, pts)).toBe(0);
+    expect(turnPoints(editOutcome(s, 0, 'correct').turn, pts)).toBe(1);
+    expect(turnPoints(editOutcome(s, 0, 'taboo').turn, pts)).toBe(-1);
+    expect(turnPoints([e('x', 'pass')], pts)).toBe(-1);
+  });
+  it('late entries do not count toward passesLeft', () => {
+    const late: TurnEntry = { word: w('z'), outcome: 'pass', late: true };
+    const s: Session = { ...newSession(settings({ maxPasses: 1 })), turn: [late] };
+    expect(passesLeft(s)).toBe(1);
+  });
+  it('other endTurn paths do not add a late word', () => {
+    const s = beginTurn(newSession(settings()), 0, w('a'));
+    expect(skipCurrent(s, null).turn).toEqual([]);
+    expect(endTurn(s).turn).toEqual([]);
   });
 });

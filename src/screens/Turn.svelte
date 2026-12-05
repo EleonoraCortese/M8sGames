@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { app, drawWord, reportWord } from '../lib/store.svelte';
   import { GAMES } from '../lib/games/registry';
-  import { endTurn, passesLeft, recordOutcome, skipCurrent } from '../lib/games/session';
+  import { passesLeft, recordOutcome, skipCurrent, timeUp } from '../lib/games/session';
   import { pause, remainingMs, resume } from '../lib/games/timer';
   import type { Outcome } from '../lib/types';
   import { beep, buzz, keepAwake } from '../lib/device';
@@ -30,7 +30,7 @@
     if (remainingMs(s.timer, now) <= 0) {
       buzz();
       beep();
-      app.session = endTurn(s);
+      app.session = timeUp(s);
     }
   }
 

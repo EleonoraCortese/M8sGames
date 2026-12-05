@@ -30,7 +30,7 @@
     {#each session.turn as en, i (i)}
       <li>
         <button class="row {en.outcome}" onclick={() => cycle(i)}>
-          <span class="w">{en.word.w}</span>
+          <span class="w">{en.word.w}{#if en.late}<small class="late"> (allo scadere)</small>{/if}</span>
           <span class="o">{labels[en.outcome]}</span>
         </button>
       </li>
@@ -50,6 +50,7 @@
   .row.taboo .o { color: #fca5a5; }
   .row.pass .o { color: #9ca3af; }
   .w { font-weight: 700; word-break: break-word; }
+  .late { font-weight: 400; font-size: 0.8rem; color: #9ca3af; }
   .empty { color: #9ca3af; }
   .total { font-size: 2.4rem; font-weight: 800; margin: 0.5rem 0 1rem; }
 </style>

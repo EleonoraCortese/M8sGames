@@ -16,6 +16,7 @@ export interface GameSettings {
 export interface TurnEntry {
   word: WordEntry;
   outcome: Outcome;
+  late?: boolean; // parola sullo schermo allo scadere del tempo
 }
 
 export type Phase = 'handoff' | 'turn' | 'summary' | 'standings' | 'finished';
@@ -73,13 +74,13 @@ export function beginTurn(s: Session, now: number, first: WordEntry | null): Ses
 }
 
 export function turnPoints(entries: TurnEntry[], pts: Record<Outcome, number>): number {
-  return entries.reduce((sum, en) => sum + pts[en.outcome], 0);
+  return entries.reduce((sum, en) => sum + (en.late && en.outcome === 'pass' ? 0 : pts[en.outcome]), 0);
 }
 
 export function passesLeft(s: Session): number | null {
   const max = s.settings.maxPasses;
   if (max === undefined) return null;
-  const used = s.turn.filter((en) => en.outcome === 'pass').length;
+  const used = s.turn.filter((en) => en.outcome === 'pass' && !en.late).length;
   return Math.max(0, max - used);
 }
 
@@ -123,6 +124,13 @@ export function nextTurn(s: Session): Session {
   return { ...s, phase: 'handoff', turnIndex: s.turnIndex + 1, turn: [] };
 }
 
+/** Tempo scaduto: la parola sullo schermo entra nel riepilogo come passo "allo scadere". */
+export function timeUp(s: Session): Session {
+  if (s.phase !== 'turn') return s;
+  const turn = s.current ? [...s.turn, { word: s.current, outcome: 'pass' as const, late: true }] : s.turn;
+  return endTurn({ ...s, turn });
+}
+
 export function resumeAfterReload(s: Session): Session {
-  return s.phase === 'turn' ? endTurn(s) : s;
+  return timeUp(s);
 }
