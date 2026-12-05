@@ -47,11 +47,12 @@
 <style>
   .who { color: #c4b5fd; font-size: 1.4rem; margin: 0 0 0.5rem; }
   .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-  .row { width: 100%; min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: #1f2937; font-size: 1.2rem; text-align: left; }
+  .row { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: #1f2937; font-size: 1.2rem; text-align: left; }
   .row.correct .o { color: #86efac; }
   .row.taboo .o { color: #fca5a5; }
   .row.pass .o { color: #9ca3af; }
-  .w { font-weight: 700; word-break: break-word; }
+  .w { font-weight: 700; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+  .o { font-size: 0.9rem; }
   .late { font-weight: 400; font-size: 0.8rem; color: #9ca3af; }
   .empty { color: #9ca3af; }
   .total { font-size: 2.4rem; font-weight: 800; margin: 0.5rem 0 1rem; }

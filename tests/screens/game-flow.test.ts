@@ -42,6 +42,13 @@ function start(game: WordGame, over: Partial<GameSettings> = {}) {
   app.screen = 'game';
 }
 
+// jsdom lacks ResizeObserver (used by bind:clientWidth in Turn).
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
 const scrollTo = vi.fn();
 window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
 

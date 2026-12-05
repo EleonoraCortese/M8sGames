@@ -78,11 +78,15 @@
   form { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
   label { font-size: 1.3rem; }
   input { font-size: 1.6rem; padding: 0.8rem; border-radius: 0.75rem; border: 2px solid #4b5563; background: #111827; color: inherit; }
-  .board { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 1rem 0 1.5rem; }
-  .word { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; max-width: 100%; }
-  .tile { width: clamp(36px, calc((100vw - 3rem - (var(--n) - 1) * 0.5rem) / var(--n)), 56px); height: 4rem; padding: 0; font-size: 1.8rem; font-weight: 700; border-radius: 0.6rem; border: 2px solid #6b7280; background: #1f2937; color: inherit; cursor: pointer; }
+  /* Tiles are sized from the board width so a word of ~14 letters stays on one line at 335px. */
+  .board { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 1rem 0 1.5rem; }
+  .word {
+    --tile: clamp(20px, calc((100cqi - (var(--n) - 1) * 4px) / var(--n)), 56px);
+    display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%;
+  }
+  .tile { width: var(--tile); height: calc(var(--tile) * 1.3); padding: 0; font-size: calc(var(--tile) * 0.6); font-weight: 700; border-radius: calc(var(--tile) * 0.18); border: 2px solid #6b7280; background: #1f2937; color: inherit; cursor: pointer; }
   .tile.found { background: #7c3aed; border-color: #a78bfa; color: #fff; }
-  .punct { display: inline-flex; align-items: center; font-size: 1.8rem; font-weight: 700; }
+  .punct { display: inline-flex; align-items: center; font-size: calc(var(--tile) * 0.6); font-weight: 700; }
   .btn + .btn, p + .btn, .board + .btn { margin-top: 0.75rem; }
   .back { margin-top: 1rem; }
 </style>
