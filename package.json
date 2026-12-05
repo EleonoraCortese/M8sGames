@@ -8,12 +8,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate-pwa-assets": "pwa-assets-generator",
+    "check:pwa": "node scripts/check-pwa.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@tsconfig/svelte": "^5.0.9",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "jsdom": "^31.0.1",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
