@@ -1,7 +1,7 @@
 import type { ContattoState } from '../types';
 
 export function setWord(raw: string): ContattoState {
-  const word = raw.trim().toUpperCase();
+  const word = raw.normalize('NFC').trim().toUpperCase();
   if (!word) return { word: null, found: [] };
   return { word, found: [...word].map(() => false) };
 }

@@ -30,4 +30,10 @@ describe('contatto', () => {
     const s = setWord('il malessere');
     expect(toggle(s, 2)).toEqual(s);
   });
+
+  it('normalizes decomposed input to NFC', () => {
+    const s = setWord('perché');
+    expect([...s.word!].length).toBe(6);
+    expect(toggle(s, 5).found[5]).toBe(true);
+  });
 });

@@ -34,4 +34,14 @@ describe('Contatto screen', () => {
     await fireEvent.click(screen.getByText('Sì, nuovo custode'));
     expect(app.contatto).toEqual({ word: null, found: [] });
   });
+
+  it('renders each word in its own wrapper', async () => {
+    render(Contatto);
+    await fireEvent.input(screen.getByLabelText('Custode, scrivi la parola segreta'), { target: { value: 'il  malessere' } });
+    await fireEvent.click(screen.getByText('Conferma'));
+    const words = screen.getAllByTestId('word');
+    expect(words.length).toBe(2);
+    expect(words[0].querySelectorAll('button').length).toBe(2);
+    expect(words[1].querySelectorAll('button').length).toBe(9);
+  });
 });
