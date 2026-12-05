@@ -6,6 +6,7 @@
   import { pause, remainingMs, resume } from '../lib/games/timer';
   import type { Outcome } from '../lib/types';
   import { beep, buzz, keepAwake } from '../lib/device';
+  import ExitGame from './game/ExitGame.svelte';
 
   const session = $derived(app.session!);
   const def = $derived(GAMES[session.settings.game]);
@@ -15,6 +16,8 @@
 
   let now = $state(Date.now());
   let confirming = $state(false);
+  let exiting = $state(false);
+  let lockedUntil = 0; // double-tap guard: answers ignored until this time
 
   const ms = $derived(session.timer ? remainingMs(session.timer, now) : 0);
   const clock = $derived.by(() => {
@@ -53,9 +56,10 @@
   });
 
   function answer(o: Outcome) {
-    if (paused) return;
+    if (paused || Date.now() < lockedUntil) return;
     if (o === 'pass' && passesLeft(app.session!) === 0) return;
     app.session = recordOutcome(app.session!, o, drawWord());
+    lockedUntil = Date.now() + 300;
   }
   function report() {
     const cur = app.session?.current;
@@ -107,6 +111,8 @@
   <section class="actions">
     {#if paused}
       <button class="btn primary big" onclick={togglePause}>Riprendi</button>
+    {:else if exiting}
+      <ExitGame bind:open={exiting} />
     {:else}
       <div class="main-buttons">
         {#each def.outcomes as o (o)}
@@ -124,6 +130,7 @@
         {:else}
           <button class="btn small" onclick={() => (confirming = true)}>Segnala parola</button>
           <button class="btn small" onclick={togglePause}>Pausa</button>
+          <ExitGame small bind:open={exiting} />
         {/if}
       </div>
     {/if}

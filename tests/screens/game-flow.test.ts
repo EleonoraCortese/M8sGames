@@ -42,6 +42,9 @@ function start(game: WordGame, over: Partial<GameSettings> = {}) {
   app.screen = 'game';
 }
 
+const scrollTo = vi.fn();
+window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
@@ -77,6 +80,7 @@ describe('game flow', () => {
     await click('Vai');
     expect(shownWords()).toHaveLength(1);
     await click('✓ Indovinata');
+    vi.advanceTimersByTime(300);
     await click('✓ Indovinata');
     vi.advanceTimersByTime(31_000);
     flushSync();
@@ -140,6 +144,7 @@ describe('game flow', () => {
     expect(pass().disabled).toBe(true);
     const hist = Object.keys(app.history).length;
     const cur = app.session!.current!.w;
+    vi.advanceTimersByTime(300);
     pass().removeAttribute('disabled'); // bypass the UI guard to exercise the handler guard
     await fireEvent.click(pass());
     expect(Object.keys(app.history).length).toBe(hist);
@@ -198,6 +203,122 @@ describe('game flow', () => {
     expect(screen.getByText(/Pareggio/)).toBeTruthy();
     await click('Home');
     expect(app.session).toBeNull();
+    expect(app.screen).toBe('home');
+  });
+});
+
+describe('double-tap guard', () => {
+  it('ignores answer taps for 300ms after an answer', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    await click('✓ Indovinata');
+    await click('✓ Indovinata');
+    expect(app.session?.turn).toHaveLength(1);
+    vi.advanceTimersByTime(299);
+    await click('✓ Indovinata');
+    expect(app.session?.turn).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    await click('✓ Indovinata');
+    expect(app.session?.turn).toHaveLength(2);
+  });
+});
+
+describe('scroll reset', () => {
+  it('scrolls to top when screen or phase changes', async () => {
+    start('mimo');
+    render(App);
+    scrollTo.mockClear();
+    await click('Vai');
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+});
+
+describe('telefono sulla fronte countdown', () => {
+  it('hides the word during the 3-2-1 countdown, then starts the turn', async () => {
+    start('fronte');
+    render(App);
+    await click('Vai');
+    expect(device.primeAudio).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Mettilo sulla fronte')).toBeTruthy();
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(shownWords()).toEqual([]);
+    expect(app.session?.phase).toBe('handoff');
+    vi.advanceTimersByTime(1000);
+    flushSync();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(shownWords()).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    flushSync();
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(shownWords()).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    flushSync();
+    expect(app.session?.phase).toBe('turn');
+    expect(app.session?.timer?.endAt).toBe(Date.now() + 30_000);
+    expect(shownWords()).toHaveLength(1);
+  });
+});
+
+describe('exit game', () => {
+  const keep = 'Torna alla Home (la partita resta salvata)';
+  const abandon = 'Abbandona partita';
+
+  it('from handoff: cancel, then keep the session and show Riprendi', async () => {
+    start('mimo');
+    render(App);
+    await click('Esci dalla partita');
+    await click('Annulla');
+    expect(screen.queryByRole('button', { name: keep })).toBeNull();
+    await click('Esci dalla partita');
+    await click(keep);
+    expect(app.screen).toBe('home');
+    expect(app.session?.phase).toBe('handoff');
+    expect(screen.getByText('Riprendi partita')).toBeTruthy();
+  });
+
+  it('from turn (small row): abandon clears the session', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    await click('Esci dalla partita');
+    await click(abandon);
+    expect(app.session).toBeNull();
+    expect(app.screen).toBe('home');
+    expect(screen.queryByText('Riprendi partita')).toBeNull();
+  });
+
+  it('from summary: keep', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    vi.advanceTimersByTime(31_000);
+    flushSync();
+    await click('Esci dalla partita');
+    await click(keep);
+    expect(app.screen).toBe('home');
+    expect(app.session?.phase).toBe('summary');
+  });
+
+  it('from standings: abandon', async () => {
+    start('mimo');
+    app.session = { ...app.session!, phase: 'standings' };
+    render(App);
+    await click('Esci dalla partita');
+    await click(abandon);
+    expect(app.session).toBeNull();
+    expect(app.screen).toBe('home');
+  });
+
+  it('empty pool at handoff shows a message instead of an empty turn', async () => {
+    start('mimo');
+    app.reported = WORDS.map((w) => w.toLowerCase());
+    render(App);
+    await click('Vai');
+    expect(screen.getByText('Parole finite: cambia categorie o azzera le parole uscite')).toBeTruthy();
+    expect(app.session?.phase).toBe('handoff');
+    await click('Esci dalla partita');
+    await click(keep);
     expect(app.screen).toBe('home');
   });
 });

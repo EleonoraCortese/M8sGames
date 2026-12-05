@@ -77,8 +77,16 @@
     return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
   }
 
+  let confirmReplace = $state(false);
+  const unfinished = $derived(app.session !== null && app.session.phase !== 'finished');
+
   function start() {
     if (message) return;
+    if (unfinished && !confirmReplace) {
+      confirmReplace = true;
+      return;
+    }
+    confirmReplace = false;
     const s = $state.snapshot(settings) as GameSettings;
     app.lastSettings[game] = s;
     app.session = newSession(s);
@@ -172,7 +180,13 @@
   </details>
 
   {#if message}<p class="error">{message}</p>{/if}
-  <button class="btn primary" disabled={message !== null} onclick={start}>Inizia</button>
+  {#if confirmReplace}
+    <p class="error">C'è una partita in corso: iniziarne una nuova la cancella</p>
+    <button class="btn primary" disabled={message !== null} onclick={start}>Inizia nuova partita</button>
+    <button class="btn cancel" onclick={() => (confirmReplace = false)}>Annulla</button>
+  {:else}
+    <button class="btn primary" disabled={message !== null} onclick={start}>Inizia</button>
+  {/if}
 </main>
 
 <style>
@@ -195,5 +209,6 @@
   .chip input:checked + span { background: #7c3aed; border-color: #a78bfa; }
   .field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.5rem 0; }
   .field input { max-width: 6rem; }
+  .cancel { margin-top: 0.75rem; }
   summary { min-height: 48px; display: flex; align-items: center; font-size: 1.1rem; }
 </style>

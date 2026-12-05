@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
   import { newSession, nextTurn } from '../lib/games/session';
+  import ExitGame from './game/ExitGame.svelte';
 
   const session = $derived(app.session!);
   const parts = $derived(session.settings.participants);
@@ -38,6 +39,7 @@
   {:else}
     <p class="next">Prossimo turno: {nextName}</p>
     <button class="btn primary" onclick={() => (app.session = nextTurn(app.session!))}>Prossimo turno</button>
+    <ExitGame />
   {/if}
 </main>
 

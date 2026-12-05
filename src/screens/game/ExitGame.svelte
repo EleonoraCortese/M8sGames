@@ -1,0 +1,31 @@
+<script lang="ts">
+  import { app } from '../../lib/store.svelte';
+
+  let { small = false, open = $bindable(false) }: { small?: boolean; open?: boolean } = $props();
+
+  function keep() {
+    open = false;
+    app.screen = 'home';
+  }
+  function abandon() {
+    open = false;
+    app.screen = 'home';
+    app.session = null;
+  }
+</script>
+
+{#if open}
+  <div class="exit-confirm">
+    <button class="btn primary" onclick={keep}>Torna alla Home (la partita resta salvata)</button>
+    <button class="btn danger" onclick={abandon}>Abbandona partita</button>
+    <button class="btn" onclick={() => (open = false)}>Annulla</button>
+  </div>
+{:else}
+  <button class="btn" class:small class:exit={!small} onclick={() => (open = true)}>Esci dalla partita</button>
+{/if}
+
+<style>
+  .exit-confirm { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
+  .danger { background: #b91c1c; color: #fff; }
+  .exit { margin-top: 0.75rem; background: transparent; border: 2px solid #4b5563; min-height: 56px; font-size: 1rem; }
+</style>

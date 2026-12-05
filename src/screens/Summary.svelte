@@ -3,6 +3,7 @@
   import { GAMES } from '../lib/games/registry';
   import { confirmSummary, editOutcome, turnPoints } from '../lib/games/session';
   import type { Outcome } from '../lib/types';
+  import ExitGame from './game/ExitGame.svelte';
 
   const session = $derived(app.session!);
   const outcomes = $derived(GAMES[session.settings.game].outcomes);
@@ -40,6 +41,7 @@
   </ul>
   <p class="total">{fmt(points)}</p>
   <button class="btn primary" onclick={() => (app.session = confirmSummary(app.session!))}>Conferma</button>
+  <ExitGame />
 </main>
 
 <style>

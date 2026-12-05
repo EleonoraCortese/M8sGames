@@ -4,6 +4,7 @@ import { flushSync } from 'svelte';
 import Setup from '../../src/screens/Setup.svelte';
 import { app, resetApp } from '../../src/lib/store.svelte';
 import { CATEGORIES } from '../../src/lib/words/dictionary';
+import { newSession } from '../../src/lib/games/session';
 
 beforeEach(() => {
   localStorage.clear();
@@ -89,5 +90,34 @@ describe('Setup', () => {
     (app.lastSettings as Record<string, unknown>).taboo = 'oops';
     render(Setup);
     expect(startBtn().disabled).toBe(false);
+  });
+
+  it('asks before replacing an unfinished game', async () => {
+    app.session = newSession({
+      game: 'mimo', participants: ['X', 'Y'], seconds: 60, difficulties: [1], categories: ['x'],
+      points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 },
+    });
+    render(Setup);
+    await fireEvent.click(startBtn());
+    expect(screen.getByText("C'è una partita in corso: iniziarne una nuova la cancella")).toBeTruthy();
+    expect(app.session?.settings.game).toBe('mimo');
+    expect(app.screen).toBe('home');
+    await fireEvent.click(screen.getByRole('button', { name: 'Annulla' }));
+    expect(screen.queryByText(/partita in corso/)).toBeNull();
+    await fireEvent.click(startBtn());
+    await fireEvent.click(screen.getByRole('button', { name: 'Inizia nuova partita' }));
+    expect(app.session?.settings.game).toBe('taboo');
+    expect(app.screen).toBe('game');
+  });
+
+  it('does not ask when the previous game is finished', async () => {
+    const old = newSession({
+      game: 'mimo', participants: ['X', 'Y'], seconds: 60, difficulties: [1], categories: ['x'],
+      points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 },
+    });
+    app.session = { ...old, phase: 'finished' };
+    render(Setup);
+    await fireEvent.click(startBtn());
+    expect(app.session?.settings.game).toBe('taboo');
   });
 });

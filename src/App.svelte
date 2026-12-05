@@ -9,6 +9,12 @@
   import Contatto from './screens/Contatto.svelte';
   import Packs from './screens/Packs.svelte';
   import Settings from './screens/Settings.svelte';
+
+  // A new screen or game phase starts at the top, not at the previous scroll position.
+  $effect(() => {
+    void [app.screen, app.session?.phase];
+    window.scrollTo(0, 0);
+  });
 </script>
 
 {#if app.screen === 'home'}
