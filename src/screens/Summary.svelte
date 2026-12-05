@@ -25,7 +25,7 @@
 </script>
 
 <main>
-  <h1>Riepilogo del turno</h1>
+  <h1>📝 Riepilogo del turno</h1>
   <p class="who">{name}</p>
   <ul class="list">
     {#each session.turn as en, i (i)}
@@ -45,7 +45,7 @@
 </main>
 
 <style>
-  .who { color: #c4b5fd; font-size: 1.4rem; margin: 0 0 0.5rem; }
+  .who { color: var(--accent-soft); font-size: 1.4rem; margin: 0 0 0.5rem; }
   .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
   .row { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: #1f2937; font-size: 1.2rem; text-align: left; }
   .row.correct .o { color: #86efac; }

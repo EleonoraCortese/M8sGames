@@ -106,7 +106,7 @@
     <button class="btn primary" disabled={!!reason} onclick={save}>Salva</button>
     <button class="btn" onclick={() => (editing = false)}>Annulla</button>
   {:else}
-    <h1>Pacchetti</h1>
+    <h1>📦 Pacchetti</h1>
     {#if app.packs.length === 0}
       <p class="hint">Nessun pacchetto personalizzato.</p>
     {/if}

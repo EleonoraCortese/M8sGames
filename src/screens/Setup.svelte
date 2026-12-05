@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Difficulty, Outcome, WordGame } from '../lib/types';
   import { GAMES } from '../lib/games/registry';
+  import { THEMES } from '../lib/games/theme';
   import { newSession, validateSetup, type GameSettings } from '../lib/games/session';
   import { buildPool } from '../lib/words/picker';
   import { CATEGORIES } from '../lib/words/dictionary';
@@ -96,7 +97,7 @@
 
 <main class="setup">
   <button class="back" onclick={() => (app.screen = 'home')}>← Indietro</button>
-  <h1>{def.name}</h1>
+  <h1>{THEMES[game].icon} {def.name}</h1>
 
   <h2>{def.mode === 'teams' ? 'Squadre' : 'Giocatori'}</h2>
   {#each participants as _, i (i)}
@@ -191,7 +192,7 @@
 
 <style>
   .setup { text-align: left; }
-  .back { background: none; border: 0; padding: 0.5rem 0; color: #a78bfa; font-size: 1rem; }
+  .back { background: none; border: 0; padding: 0.5rem 0; color: var(--accent-soft); font-size: 1rem; }
   .row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
   input:not([type='checkbox']):not([type='range']), select {
     flex: 1; min-height: 48px; padding: 0 0.75rem; font: inherit; color: inherit;
@@ -206,7 +207,7 @@
     display: block; padding: 0.7rem 1rem; border-radius: 999px; background: #1f2937;
     border: 2px solid #4b5563;
   }
-  .chip input:checked + span { background: #7c3aed; border-color: #a78bfa; }
+  .chip input:checked + span { background: var(--accent); border-color: var(--accent-soft); }
   .field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.5rem 0; }
   .field input { max-width: 6rem; }
   .cancel { margin-top: 0.75rem; }

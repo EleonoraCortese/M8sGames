@@ -4,6 +4,8 @@
   background: #111827;
   color: #f9fafb;
   font-size: 20px;
+  --accent: #7c3aed;
+  --accent-soft: #c4b5fd;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
@@ -20,7 +22,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   display: block; width: 100%; min-height: 64px; padding: 0.75rem 1rem;
   border: 0; border-radius: 1rem; background: #374151; font-size: 1.15rem; font-weight: 600;
 }
-.btn.primary { background: #7c3aed; color: #fff; }
+.btn.primary { background: var(--accent); color: #fff; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .card {
   display: block; width: 100%; text-align: left; padding: 1rem 1.25rem; margin-bottom: 0.75rem;
@@ -29,3 +31,5 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .card strong { display: block; font-size: 1.3rem; }
 .card span { color: #9ca3af; font-size: 0.9rem; }
 .error { color: #fca5a5; margin: 0.75rem 0; text-align: center; }
+
+input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }

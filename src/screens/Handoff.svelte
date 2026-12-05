@@ -48,6 +48,7 @@
   </main>
 {:else}
   <main class="handoff">
+    <p class="handicon" aria-hidden="true">📱</p>
     <p class="big">Passa il telefono a <strong>{name}</strong></p>
     {#if isFronte}
       <p class="hint">Tienilo sulla fronte con lo schermo verso gli altri</p>
@@ -62,9 +63,10 @@
 
 <style>
   .handoff, .countdown { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100dvh; gap: 1.5rem; }
+  .handicon { font-size: 3.5rem; margin: 0; line-height: 1; }
   .big { font-size: 2.2rem; line-height: 1.2; margin: 0; }
-  .big strong { display: block; font-size: 3rem; color: #c4b5fd; overflow-wrap: anywhere; }
+  .big strong { display: block; font-size: 3rem; color: var(--accent-soft); overflow-wrap: anywhere; }
   .hint { font-size: 1.3rem; color: #d1d5db; margin: 0; }
   .go { min-height: 96px; font-size: 2rem; }
-  .num { font-size: 8rem; font-weight: 800; margin: 0; color: #c4b5fd; font-variant-numeric: tabular-nums; }
+  .num { font-size: 8rem; font-weight: 800; margin: 0; color: var(--accent-soft); font-variant-numeric: tabular-nums; }
 </style>

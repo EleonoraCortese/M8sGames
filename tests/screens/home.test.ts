@@ -13,7 +13,7 @@ describe('Home', () => {
   it('lists six games and opens setup', async () => {
     render(Home);
     expect(screen.getByText('1-2-3 Contatto')).toBeTruthy();
-    expect(screen.queryByText('Riprendi partita')).toBeNull();
+    expect(screen.queryByText(/Riprendi partita/)).toBeNull();
     await fireEvent.click(screen.getByText('Taboo'));
     expect(app.screen).toBe('setup');
     expect(app.setupGame).toBe('taboo');
@@ -25,7 +25,7 @@ describe('Home', () => {
       points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 },
     });
     render(Home);
-    await fireEvent.click(screen.getByText('Riprendi partita'));
+    await fireEvent.click(screen.getByText(/Riprendi partita/));
     expect(app.screen).toBe('game');
   });
 });

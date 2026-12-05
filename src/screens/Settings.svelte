@@ -23,7 +23,7 @@
 </script>
 
 <main>
-  <h1>Impostazioni</h1>
+  <h1>⚙️ Impostazioni</h1>
 
   <section>
     <h2>Parole già uscite</h2>

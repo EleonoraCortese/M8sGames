@@ -1,6 +1,6 @@
 {
   "id": "sport",
-  "name": "Sport",
+  "name": "⚽ Sport",
   "words": [
     {"w":"Calcio","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["pallone","porta","gol","squadra","rigore"]},
     {"w":"Basket","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["canestro","palla","NBA","squadra","pallacanestro"]},

@@ -91,7 +91,7 @@ describe('game flow', () => {
     await click('✓ Indovinata');
     vi.advanceTimersByTime(31_000);
     flushSync();
-    expect(screen.getByText('Riepilogo del turno')).toBeTruthy();
+    expect(screen.getByText(/Riepilogo del turno/)).toBeTruthy();
     expect(device.buzz).toHaveBeenCalledTimes(1);
     expect(device.beep).toHaveBeenCalledTimes(1);
     expect(release).toHaveBeenCalledTimes(1);
@@ -110,7 +110,7 @@ describe('game flow', () => {
     expect(screen.getByText('+1 punto')).toBeTruthy();
 
     await click('Conferma');
-    expect(screen.getByText('Classifica')).toBeTruthy();
+    expect(screen.getByText(/Classifica/)).toBeTruthy();
     expect(app.session?.scores).toEqual([1, 0]);
     expect(screen.getByText('Prossimo turno: Bea')).toBeTruthy();
 
@@ -125,7 +125,7 @@ describe('game flow', () => {
     const last = app.session!.current!.w;
     vi.advanceTimersByTime(31_000);
     flushSync();
-    expect(screen.getByText('Riepilogo del turno')).toBeTruthy();
+    expect(screen.getByText(/Riepilogo del turno/)).toBeTruthy();
     expect(screen.getByText(last)).toBeTruthy();
     expect(screen.getByText('(allo scadere)')).toBeTruthy();
     expect(screen.getByText('+0 punti')).toBeTruthy();
@@ -281,7 +281,7 @@ describe('exit game', () => {
     await click(keep);
     expect(app.screen).toBe('home');
     expect(app.session?.phase).toBe('handoff');
-    expect(screen.getByText('Riprendi partita')).toBeTruthy();
+    expect(screen.getByText(/Riprendi partita/)).toBeTruthy();
   });
 
   it('from turn (small row): abandon clears the session', async () => {
@@ -292,7 +292,7 @@ describe('exit game', () => {
     await click(abandon);
     expect(app.session).toBeNull();
     expect(app.screen).toBe('home');
-    expect(screen.queryByText('Riprendi partita')).toBeNull();
+    expect(screen.queryByText(/Riprendi partita/)).toBeNull();
   });
 
   it('from summary: keep', async () => {

@@ -6,7 +6,7 @@ assert.ok(existsSync(manifestPath), `${manifestPath} mancante`);
 const m = JSON.parse(readFileSync(manifestPath, 'utf8'));
 assert.equal(m.name, 'Funny Games');
 assert.equal(m.lang, 'it');
-assert.equal(m.display, 'standalone');
+assert.equal(m.display, 'fullscreen');
 assert.equal(m.orientation, 'portrait');
 for (const size of ['192x192', '512x512']) {
   assert.ok(m.icons.some((i) => i.sizes === size), `icona ${size} mancante`);

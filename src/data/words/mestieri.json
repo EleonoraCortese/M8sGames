@@ -1,6 +1,6 @@
 {
   "id": "mestieri",
-  "name": "Mestieri",
+  "name": "👷 Lavori",
   "words": [
     {"w":"Medico","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["ospedale","dottore","malato","ricetta","camice"]},
     {"w":"Pompiere","d":1,"g":["mimo","disegno","taboo","intesa","fronte"],"t":["fuoco","incendio","idrante","scala","casco"]},

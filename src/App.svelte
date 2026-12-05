@@ -9,6 +9,16 @@
   import Contatto from './screens/Contatto.svelte';
   import Packs from './screens/Packs.svelte';
   import Settings from './screens/Settings.svelte';
+  import { themeStyle } from './lib/games/theme';
+  import type { GameId } from './lib/types';
+
+  // Ogni gioco ha il suo colore: lo applichiamo a tutte le sue schermate.
+  const game = $derived<GameId | null>(
+    app.screen === 'setup' ? app.setupGame
+    : app.screen === 'game' ? (app.session?.settings.game ?? null)
+    : app.screen === 'contatto' ? 'contatto'
+    : null,
+  );
 
   // A new screen or game phase starts at the top, not at the previous scroll position.
   $effect(() => {
@@ -17,6 +27,7 @@
   });
 </script>
 
+<div class="theme" style={themeStyle(game)}>
 {#if app.screen === 'home'}
   <Home />
 {:else if app.screen === 'setup'}
@@ -38,3 +49,4 @@
 {:else if app.screen === 'settings'}
   <Settings />
 {/if}
+</div>
