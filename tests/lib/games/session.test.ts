@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   validateSetup, newSession, beginTurn, recordOutcome, endTurn, editOutcome,
   confirmSummary, nextTurn, resumeAfterReload, turnPoints, passesLeft, skipCurrent,
-  type GameSettings, type TurnEntry,
+  type GameSettings, type TurnEntry, type Session,
 } from '../../../src/lib/games/session';
 import { GAMES } from '../../../src/lib/games/registry';
 import type { WordEntry } from '../../../src/lib/types';
@@ -61,12 +61,12 @@ describe('turn flow', () => {
     expect(passesLeft(newSession(settings()))).toBeNull();
   });
   it('rotates participants', () => {
-    let s = newSession(settings());
+    let s: Session = { ...newSession(settings()), phase: 'standings' };
     expect(s.turnIndex % 2).toBe(0);
     s = nextTurn(s);
     expect(s.phase).toBe('handoff');
     expect(s.turnIndex % 2).toBe(1);
-    s = nextTurn(s);
+    s = nextTurn({ ...s, phase: 'standings' });
     expect(s.turnIndex % 2).toBe(0);
   });
   it('finishes on score', () => {
@@ -121,5 +121,23 @@ describe('turn flow', () => {
     expect(s.current?.w).toBe('b');
     expect(s.turn).toHaveLength(0);
     expect(skipCurrent(s, null).phase).toBe('summary');
+  });
+  it('confirmSummary is ignored outside summary', () => {
+    let s = beginTurn(newSession(settings()), 0, w('a'));
+    s = confirmSummary(endTurn(recordOutcome(s, 'correct', w('b'))));
+    expect(s.scores).toEqual([1, 0]);
+    expect(confirmSummary(s)).toBe(s);
+  });
+  it('nextTurn only acts from standings', () => {
+    const s = newSession(settings());
+    expect(nextTurn(s)).toBe(s);
+    const f: Session = { ...s, phase: 'finished' };
+    expect(nextTurn(f)).toBe(f);
+  });
+  it('skipCurrent ignored outside turn', () => {
+    const s = newSession(settings());
+    expect(skipCurrent(s, w('b'))).toBe(s);
+    const sum = endTurn(beginTurn(s, 0, w('a')));
+    expect(skipCurrent(sum, w('b'))).toBe(sum);
   });
 });

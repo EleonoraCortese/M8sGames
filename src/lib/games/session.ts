@@ -91,6 +91,7 @@ export function recordOutcome(s: Session, o: Outcome, next: WordEntry | null): S
 }
 
 export function skipCurrent(s: Session, next: WordEntry | null): Session {
+  if (s.phase !== 'turn' || s.current === null) return s;
   const updated: Session = { ...s, current: next };
   return next === null ? endTurn(updated) : updated;
 }
@@ -101,6 +102,7 @@ export function editOutcome(s: Session, index: number, o: Outcome): Session {
 }
 
 export function confirmSummary(s: Session): Session {
+  if (s.phase !== 'summary') return s;
   const n = s.settings.participants.length;
   const scores = s.scores.slice();
   scores[s.turnIndex % n] += turnPoints(s.turn, s.settings.points);
@@ -113,6 +115,7 @@ export function confirmSummary(s: Session): Session {
 }
 
 export function nextTurn(s: Session): Session {
+  if (s.phase !== 'standings') return s;
   return { ...s, phase: 'handoff', turnIndex: s.turnIndex + 1, turn: [] };
 }
 
