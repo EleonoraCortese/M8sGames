@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Difficulty, WordGame } from '../lib/types';
+  import type { Difficulty, Outcome, WordGame } from '../lib/types';
   import { GAMES } from '../lib/games/registry';
   import { newSession, validateSetup, type GameSettings } from '../lib/games/session';
   import { buildPool } from '../lib/words/picker';
@@ -9,25 +9,46 @@
   const game = (app.setupGame ?? 'mimo') as WordGame;
   const def = GAMES[game];
   const label = def.mode === 'teams' ? 'Squadra' : 'Giocatore';
-  const last = app.lastSettings[game];
+  // Saved settings may come from an older version: validate each field, fall back to defaults.
+  const raw: unknown = app.lastSettings[game];
+  const last: Partial<Record<keyof GameSettings, unknown>> =
+    typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? raw : {};
+  const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  const strArr = (v: unknown): string[] | undefined =>
+    Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : undefined;
+  const savedParts = strArr(last.participants);
+  const savedCats = strArr(last.categories);
+  const savedDiffs = Array.isArray(last.difficulties)
+    ? (last.difficulties.filter((d) => d === 1 || d === 2 || d === 3) as Difficulty[])
+    : undefined;
+  const savedPoints = last.points as Partial<Record<Outcome, unknown>> | null | undefined;
+  const savedEnd = (typeof last.end === 'object' && last.end !== null ? last.end : {}) as Record<string, unknown>;
 
-  let participants = $state<string[]>(last?.participants ?? [`${label} 1`, `${label} 2`]);
-  let seconds = $state(last?.seconds ?? def.defaultSeconds);
-  let difficulties = $state<Difficulty[]>(last?.difficulties ?? [1, 2, 3]);
+  let participants = $state<string[]>(
+    savedParts && savedParts.length >= 2 ? savedParts : [`${label} 1`, `${label} 2`],
+  );
+  let seconds = $state(isNum(last.seconds) ? last.seconds : def.defaultSeconds);
+  let difficulties = $state<Difficulty[]>(savedDiffs ?? [1, 2, 3]);
   const baseIds = CATEGORIES.map((c) => c.id);
   const packIds = app.packs.map((p) => p.id);
   let categories = $state<string[]>(
-    last
+    savedCats
       ? [
-          ...last.categories.filter((id) => baseIds.includes(id) || packIds.includes(id)),
-          ...packIds.filter((id) => !last.categories.includes(id)),
+          ...savedCats.filter((id) => baseIds.includes(id) || packIds.includes(id)),
+          ...packIds.filter((id) => !savedCats.includes(id)),
         ]
       : [...baseIds, ...packIds],
   );
-  let points = $state({ ...(last?.points ?? def.points) });
-  let maxPasses = $state<number | undefined>(last?.maxPasses ?? def.maxPasses);
-  let endType = $state<'score' | 'rounds'>(last?.end.type ?? 'score');
-  let endValue = $state(last?.end.value ?? 15);
+  const pointOf = (o: Outcome) => {
+    const v = typeof savedPoints === 'object' && savedPoints !== null ? savedPoints[o] : undefined;
+    return isNum(v) ? v : def.points[o];
+  };
+  let points = $state({ correct: pointOf('correct'), pass: pointOf('pass'), taboo: pointOf('taboo') });
+  let maxPasses = $state<number | undefined>(
+    def.maxPasses === undefined ? undefined : isNum(last.maxPasses) ? last.maxPasses : def.maxPasses,
+  );
+  let endType = $state<'score' | 'rounds'>(savedEnd.type === 'rounds' ? 'rounds' : 'score');
+  let endValue = $state(isNum(savedEnd.value) ? savedEnd.value : 15);
 
   const settings = $derived<GameSettings>({
     game,

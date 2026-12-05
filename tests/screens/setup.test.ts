@@ -72,4 +72,22 @@ describe('Setup', () => {
     expect(on(CATEGORIES[1].name)).toBe(false);
     expect(on('Nuovo')).toBe(true);
   });
+
+  it('tolerates a saved entry with missing or malformed fields', async () => {
+    (app.lastSettings as Record<string, unknown>).taboo = {
+      participants: ['A', 'B'], categories: 'x', end: { type: 'score' }, points: null, difficulties: 7,
+    };
+    render(Setup);
+    expect((screen.getAllByLabelText(/Nome partecipante/)[0] as HTMLInputElement).value).toBe('A');
+    expect((screen.getByLabelText('Valore di fine') as HTMLInputElement).value).toBe('15');
+    expect(startBtn().disabled).toBe(false);
+    await fireEvent.click(startBtn());
+    expect(app.session?.settings.points).toEqual({ correct: 1, pass: 0, taboo: -1 });
+  });
+
+  it('tolerates a saved entry that is not an object', () => {
+    (app.lastSettings as Record<string, unknown>).taboo = 'oops';
+    render(Setup);
+    expect(startBtn().disabled).toBe(false);
+  });
 });

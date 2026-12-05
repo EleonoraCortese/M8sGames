@@ -6,6 +6,7 @@ import { packToEntries } from './words/packs';
 import { BASE_WORDS } from './words/dictionary';
 import { normalizeKey } from './normalize';
 import { load, save } from './storage';
+import { asContatto, asHistory, asLastSettings, asPacks, asReported, asSession } from './guards';
 
 export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings';
 
@@ -20,16 +21,16 @@ interface AppState {
   contatto: ContattoState;
 }
 
-function loadState(): AppState {
+export function loadState(): AppState {
   return {
     screen: 'home',
     setupGame: null,
-    session: load<Session | null>('session', null),
-    history: load<History>('history', {}),
-    reported: load<string[]>('reported', []),
-    packs: load<CustomPack[]>('packs', []),
-    lastSettings: load<Partial<Record<WordGame, GameSettings>>>('settings', {}),
-    contatto: load<ContattoState>('contatto', { word: null, found: [] }),
+    session: asSession(load<unknown>('session', null)),
+    history: asHistory(load<unknown>('history', {})),
+    reported: asReported(load<unknown>('reported', [])),
+    packs: asPacks(load<unknown>('packs', [])),
+    lastSettings: asLastSettings(load<unknown>('settings', {})),
+    contatto: asContatto(load<unknown>('contatto', null)),
   };
 }
 
