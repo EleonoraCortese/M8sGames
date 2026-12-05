@@ -1,0 +1,121 @@
+import type { Difficulty, Outcome, WordEntry, WordGame } from '../types';
+import { normalizeKey } from '../normalize';
+import { startTimer, type TimerState } from './timer';
+
+export interface GameSettings {
+  game: WordGame;
+  participants: string[]; // squadre o giocatori
+  seconds: number;
+  difficulties: Difficulty[];
+  categories: string[];
+  points: Record<Outcome, number>;
+  maxPasses?: number;
+  end: { type: 'score' | 'rounds'; value: number }; // default score 15
+}
+
+export interface TurnEntry {
+  word: WordEntry;
+  outcome: Outcome;
+}
+
+export type Phase = 'handoff' | 'turn' | 'summary' | 'standings' | 'finished';
+
+export interface Session {
+  settings: GameSettings;
+  phase: Phase;
+  turnIndex: number; // il partecipante di turno è participants[turnIndex % n]
+  scores: number[];
+  turn: TurnEntry[];
+  current: WordEntry | null;
+  timer: TimerState | null;
+}
+
+export function validateSetup(s: GameSettings): string | null {
+  if (s.participants.length < 2) return 'Servono almeno 2 partecipanti';
+  const keys = s.participants.map(normalizeKey);
+  if (keys.some((k) => k === '')) return 'Ogni partecipante deve avere un nome';
+  if (new Set(keys).size !== keys.length) return 'I nomi devono essere diversi';
+  if (!(s.seconds >= 10 && s.seconds <= 300)) return 'La durata deve essere tra 10 e 300 secondi';
+  if (s.categories.length === 0) return 'Scegli almeno una categoria';
+  if (s.difficulties.length === 0) return 'Scegli almeno una difficoltà';
+  return null;
+}
+
+export function newSession(s: GameSettings): Session {
+  return {
+    settings: s,
+    phase: 'handoff',
+    turnIndex: 0,
+    scores: s.participants.map(() => 0),
+    turn: [],
+    current: null,
+    timer: null,
+  };
+}
+
+export function endTurn(s: Session): Session {
+  return { ...s, phase: 'summary', current: null, timer: null };
+}
+
+export function beginTurn(s: Session, now: number, first: WordEntry | null): Session {
+  const started: Session = {
+    ...s,
+    phase: 'turn',
+    turn: [],
+    current: first,
+    timer: startTimer(now, s.settings.seconds),
+  };
+  return first === null ? endTurn(started) : started;
+}
+
+export function turnPoints(entries: TurnEntry[], pts: Record<Outcome, number>): number {
+  return entries.reduce((sum, en) => sum + pts[en.outcome], 0);
+}
+
+export function passesLeft(s: Session): number | null {
+  const max = s.settings.maxPasses;
+  if (max === undefined) return null;
+  const used = s.turn.filter((en) => en.outcome === 'pass').length;
+  return Math.max(0, max - used);
+}
+
+export function recordOutcome(s: Session, o: Outcome, next: WordEntry | null): Session {
+  if (o === 'pass' && passesLeft(s) === 0) return s;
+  if (s.current === null) return s;
+  const updated: Session = {
+    ...s,
+    turn: [...s.turn, { word: s.current, outcome: o }],
+    current: next,
+  };
+  return next === null ? endTurn(updated) : updated;
+}
+
+export function skipCurrent(s: Session, next: WordEntry | null): Session {
+  const updated: Session = { ...s, current: next };
+  return next === null ? endTurn(updated) : updated;
+}
+
+export function editOutcome(s: Session, index: number, o: Outcome): Session {
+  if (s.phase !== 'summary' || index < 0 || index >= s.turn.length) return s;
+  return { ...s, turn: s.turn.map((en, i) => (i === index ? { ...en, outcome: o } : en)) };
+}
+
+export function confirmSummary(s: Session): Session {
+  const n = s.settings.participants.length;
+  const scores = s.scores.slice();
+  scores[s.turnIndex % n] += turnPoints(s.turn, s.settings.points);
+  const { type, value } = s.settings.end;
+  const finished =
+    type === 'score'
+      ? scores.some((sc) => sc >= value)
+      : (s.turnIndex + 1) % (n * value) === 0;
+  return { ...s, scores, phase: finished ? 'finished' : 'standings' };
+}
+
+export function nextTurn(s: Session): Session {
+  return { ...s, phase: 'handoff', turnIndex: s.turnIndex + 1, turn: [] };
+}
+
+export function resumeAfterReload(s: Session): Session {
+  return s.phase === 'turn' ? endTurn(s) : s;
+}
