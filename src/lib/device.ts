@@ -87,11 +87,16 @@ export function beep(): void {
     const gain = c.createGain();
     osc.type = 'square';
     osc.frequency.value = 880;
-    gain.gain.value = 0.3;
+    // ~10ms attack/release ramps avoid the audible click of a hard start/stop.
+    const t = c.currentTime;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.3, t + 0.01);
+    gain.gain.setValueAtTime(0.3, t + 0.39);
+    gain.gain.linearRampToValueAtTime(0, t + 0.4);
     osc.connect(gain);
     gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + 0.4);
+    osc.start(t);
+    osc.stop(t + 0.4);
   } catch {
     // ignore
   }

@@ -19,6 +19,8 @@ Link: (in arrivo)
 
 **iPhone (Safari)**: apri il link, tocca Condividi e poi "Aggiungi alla schermata Home".
 
+Su iPhone la vibrazione non è supportata e il suono non si sente con il silenzioso attivo.
+
 ## Sviluppo
 
 ```
