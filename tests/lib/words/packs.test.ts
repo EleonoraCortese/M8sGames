@@ -11,6 +11,16 @@ describe('parsePackText', () => {
       { w: 'uno' }, { w: 'due', t: ['a', 'b'] }, { w: 'tre' },
     ]);
   });
+  it('strips markdown emphasis, quotes, headings and marker-only lines', () => {
+    expect(parsePackText('# Titolo\n-\n1. **Ollie**: *tavola*, salto\n- __Grind__: _asse_, \u201cferro\u201d\n* "Manual"\n**')).toEqual([
+      { w: 'Ollie', t: ['tavola', 'salto'] },
+      { w: 'Grind', t: ['asse', 'ferro'] },
+      { w: 'Manual' },
+    ]);
+  });
+  it('keeps a trailing apostrophe that is not a quote pair', () => {
+    expect(parsePackText("po'")).toEqual([{ w: "po'" }]);
+  });
 });
 
 describe('packToEntries', () => {

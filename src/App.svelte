@@ -7,6 +7,8 @@
   import Summary from './screens/Summary.svelte';
   import Standings from './screens/Standings.svelte';
   import Contatto from './screens/Contatto.svelte';
+  import Packs from './screens/Packs.svelte';
+  import Settings from './screens/Settings.svelte';
 </script>
 
 {#if app.screen === 'home'}
@@ -25,9 +27,8 @@
   {/if}
 {:else if app.screen === 'contatto'}
   <Contatto />
-{:else}
-  <main>
-    <h1>In arrivo</h1>
-    <button class="btn" onclick={() => (app.screen = 'home')}>Torna alla Home</button>
-  </main>
+{:else if app.screen === 'packs'}
+  <Packs />
+{:else if app.screen === 'settings'}
+  <Settings />
 {/if}
