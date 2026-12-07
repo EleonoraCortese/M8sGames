@@ -40,6 +40,10 @@
       </button>
     {/each}
   </div>
+  <button class="tile dice" onclick={() => (app.screen = 'dado')}>
+    <Icon name="dice" size="1.6rem" />
+    <span>Dado</span>
+  </button>
   <div class="row">
     <button class="btn" onclick={() => (app.screen = 'packs')}><Icon name="package" /> Pacchetti</button>
     <button class="btn" onclick={() => (app.screen = 'settings')}><Icon name="settings" /> Impostazioni</button>
@@ -59,6 +63,10 @@
     transition: transform 0.1s;
   }
   .tile:active { transform: scale(0.97); }
+  .tile.dice {
+    width: 100%; margin-top: 0.6rem; aspect-ratio: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.75rem;
+    background: #fafafa; color: #0a0a0a;
+  }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
   .row .btn { font-size: 0.95rem; }
 </style>

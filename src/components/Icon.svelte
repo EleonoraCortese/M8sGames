@@ -12,11 +12,12 @@
   import pkg from '@tabler/icons/outline/package.svg?raw';
   import play from '@tabler/icons/outline/player-play.svg?raw';
   import trophy from '@tabler/icons/outline/trophy.svg?raw';
+  import dice from '@tabler/icons/outline/dice-5.svg?raw';
 
   const ICONS = {
     'hand-stop': handStop, pencil, 'message-off': messageOff, users,
     'device-mobile': deviceMobile, 'letter-case': letterCase,
-    'arrow-left': arrowLeft, 'arrow-right': arrowRight, settings, package: pkg, play, trophy,
+    'arrow-left': arrowLeft, 'arrow-right': arrowRight, settings, package: pkg, play, trophy, dice,
   } as const;
   export type IconName = keyof typeof ICONS;
 

@@ -8,7 +8,7 @@ import { normalizeKey } from './normalize';
 import { load, save } from './storage';
 import { asContatto, asHistory, asLastSettings, asPacks, asReported, asSession } from './guards';
 
-export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings';
+export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings' | 'dado';
 
 interface AppState {
   screen: Screen;

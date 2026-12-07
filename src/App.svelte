@@ -9,6 +9,7 @@
   import Contatto from './screens/Contatto.svelte';
   import Packs from './screens/Packs.svelte';
   import Settings from './screens/Settings.svelte';
+  import Dado from './screens/Dado.svelte';
   import { themeStyle } from './lib/games/theme';
   import type { GameId } from './lib/types';
 
@@ -48,5 +49,7 @@
   <Packs />
 {:else if app.screen === 'settings'}
   <Settings />
+{:else if app.screen === 'dado'}
+  <Dado />
 {/if}
 </div>
