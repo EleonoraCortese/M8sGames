@@ -150,3 +150,9 @@ describe('Telefono sulla fronte is gone', () => {
     expect(BASE_WORDS.filter((e) => (e.g as string[]).includes('fronte'))).toEqual([]);
   });
 });
+
+describe('removing the fronte tag kept the forbidden words', () => {
+  it('Bernoccolo still forbids "fronte" (the word, not the old game)', () => {
+    expect(BASE_WORDS.find((e) => e.w === 'Bernoccolo')?.t).toContain('fronte');
+  });
+});

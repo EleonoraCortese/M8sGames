@@ -71,7 +71,7 @@
     {"w":"Lenti a contatto","d":2,"g":["mimo","disegno","taboo","intesa"],"t":["occhi","vista","occhiali","liquido","miopia"]},
     {"w":"Occhio nero","d":2,"g":["mimo","disegno","taboo","intesa"],"t":["pugno","livido","viola","botta","rissa"]},
     {"w":"Livido","d":2,"g":["disegno","taboo","intesa"],"t":["botta","viola","pelle","colpo","blu"]},
-    {"w":"Bernoccolo","d":3,"g":["mimo","disegno","taboo","intesa"],"t":["testa","botta","gonfio","sbattere"]},
+    {"w":"Bernoccolo","d":3,"g":["mimo","disegno","taboo","intesa"],"t":["testa","botta","gonfio","sbattere","fronte"]},
     {"w":"Dita dei piedi","d":2,"g":["disegno","taboo","intesa"],"t":["alluce","mignolo","calzini","unghie","scarpe"]},
     {"w":"Alluce","d":3,"g":["disegno","taboo","intesa"],"t":["piede","grande","dito","valgo","unghia"]},
     {"w":"Ascella","d":2,"g":["mimo","disegno","taboo","intesa"],"t":["sudore","braccio","deodorante","peli","solletico"]},

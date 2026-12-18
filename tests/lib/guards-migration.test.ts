@@ -53,3 +53,18 @@ describe('migration of data saved by the previous version', () => {
     expect(p.games).toEqual(['mimo', 'intesa']);
   });
 });
+
+describe('migration keeps the Taboo penalty', () => {
+  const base = oldSession('x').settings;
+  it('uses the default -1 when the old settings came from Mimo or Disegno', () => {
+    const out = asLastSettings({ mimo: { ...base, game: 'mimo', points: { correct: 1, pass: 0, taboo: 0 } } });
+    expect(out.guess?.points).toEqual({ correct: 1, pass: 0, taboo: -1 });
+  });
+  it('keeps the penalty saved for Taboo', () => {
+    const out = asLastSettings({
+      mimo: { ...base, game: 'mimo', points: { correct: 2, pass: 0, taboo: 0 } },
+      taboo: { ...base, game: 'taboo', points: { correct: 1, pass: 0, taboo: -2 } },
+    });
+    expect(out.guess?.points.taboo).toBe(-2);
+  });
+});

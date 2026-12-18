@@ -59,7 +59,12 @@ export function asLastSettings(v: unknown): Partial<Record<WordGame, GameSetting
   } else {
     // Versione precedente: si riparte dalle impostazioni di Taboo, Mimo o Disegno, con tutte le modalità.
     const old = ['taboo', 'mimo', 'disegno'].map((k) => v[k]).find(isObj);
-    if (old) out.guess = { ...old, game: 'guess', modes: ['mimo', 'disegno', 'taboo'] } as unknown as GameSettings;
+    if (old) {
+      // Mimo e Disegno non avevano la penalità: quella di Taboo resta, o torna a -1.
+      const tabooPts = isObj(v.taboo) && isObj(v.taboo.points) ? v.taboo.points.taboo : undefined;
+      const points = { ...(isObj(old.points) ? old.points : {}), taboo: typeof tabooPts === 'number' ? tabooPts : -1 };
+      out.guess = { ...old, game: 'guess', modes: ['mimo', 'disegno', 'taboo'], points } as unknown as GameSettings;
+    }
   }
   return out;
 }
