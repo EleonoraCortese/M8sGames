@@ -1,3 +1,4 @@
+export type Mode = 'mimo' | 'disegno' | 'taboo';
 export type WordGame = 'mimo' | 'disegno' | 'taboo' | 'intesa' | 'fronte';
 export type GameId = WordGame | 'contatto';
 export type Difficulty = 1 | 2 | 3;
