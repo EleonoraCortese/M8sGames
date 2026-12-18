@@ -40,3 +40,13 @@ describe('Packs screen', () => {
     expect(app.packs.length).toBe(0);
   });
 });
+
+describe('Packs after Guess the Word', () => {
+  it('offers the three modes and Intesa Vincente, never Telefono sulla fronte', async () => {
+    app.screen = 'packs';
+    render(Packs);
+    await fireEvent.click(screen.getByRole('button', { name: /Nuovo pacchetto/ }));
+    for (const t of ['Mimo', 'Disegno', 'Taboo', 'Intesa Vincente']) expect(screen.getByRole('button', { name: t })).toBeTruthy();
+    expect(screen.queryByText(/fronte/i)).toBeNull();
+  });
+});

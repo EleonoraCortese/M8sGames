@@ -6,7 +6,7 @@
   import { THEMES, themeStyle } from '../lib/games/theme';
   import Icon from '../components/Icon.svelte';
 
-  const order: GameId[] = ['guess', 'intesa', 'contatto'];
+  const order: GameId[] = ['intesa', 'contatto'];
   const short: Record<GameId, string> = {
     guess: 'Guess the Word', intesa: 'Intesa Vincente', contatto: '1-2-3 Contatto',
   };
@@ -30,6 +30,11 @@
   {#if resumable}
     <button class="btn primary resume" onclick={resume}><Icon name="play" /> Riprendi partita</button>
   {/if}
+  <button class="tile hero" style={themeStyle('guess')} onclick={() => open('guess')}>
+    <Icon name={THEMES.guess.icon} size="2rem" />
+    <span class="name">{short.guess}</span>
+    <span class="sub">Mimo · Disegno · Taboo</span>
+  </button>
   <div class="grid">
     {#each order as g (g)}
       <button class="tile" style={themeStyle(g)} onclick={() => open(g)}
@@ -54,6 +59,10 @@
   .kicker { margin: 0.75rem 0 0; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); }
   h1 { margin: 0.1rem 0 1.25rem; font-size: 2.4rem; line-height: 1; }
   .resume { margin-bottom: 0.75rem; }
+  .tile.hero { width: 100%; aspect-ratio: auto; min-height: 11rem; margin-bottom: 0.6rem; justify-content: flex-end; gap: 0.2rem; }
+  .hero :global(.icon) { margin-bottom: auto; }
+  .hero .name { font-size: 1.7rem; line-height: 1; }
+  .hero .sub { font-size: 0.85rem; font-weight: 600; opacity: 0.75; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
   .tile {
     display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;

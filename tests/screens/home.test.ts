@@ -29,3 +29,18 @@ describe('Home', () => {
     expect(app.screen).toBe('game');
   });
 });
+
+describe('Home after Guess the Word', () => {
+  it('lists Guess the Word, Intesa, Contatto and Dado, and not the old games', () => {
+    render(Home);
+    for (const t of ['Guess the Word', 'Intesa Vincente', '1-2-3 Contatto', 'Dado']) expect(screen.getByText(t)).toBeTruthy();
+    for (const t of [/^Mimo$/, /^Disegno$/, /^Taboo$/, /fronte/i]) expect(screen.queryByText(t)).toBeNull();
+  });
+
+  it('shows Guess the Word as the big tile, with what it is', () => {
+    render(Home);
+    const tile = screen.getByRole('button', { name: /Guess the Word/ });
+    expect(tile.classList.contains('hero')).toBe(true);
+    expect(tile.textContent).toMatch(/Mimo · Disegno · Taboo/);
+  });
+});

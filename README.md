@@ -6,12 +6,10 @@ Link: https://eleonoracortese.github.io/M8sGames/
 
 ## I giochi
 
-- **Mimo**: fai indovinare la parola alla tua squadra usando solo i gesti.
-- **Disegno**: fai indovinare la parola alla tua squadra disegnando su carta.
-- **Taboo**: fai indovinare la parola a parole, senza dire quelle vietate.
+- **Guess the Word**: fai indovinare la parola alla tua squadra. Scegli le modalità della serata (Mimo, Disegno, Taboo): a inizio turno un dado decide come si gioca.
 - **Intesa Vincente**: fai indovinare la parola con una sola parola per volta, con pochi passi a disposizione.
-- **Telefono sulla fronte**: tieni il telefono sulla fronte e indovina la parola dagli indizi degli altri.
-- **Contatto**: un giocatore sceglie una parola segreta e gli altri cercano di scoprirla lettera dopo lettera.
+- **1-2-3 Contatto**: un giocatore sceglie una parola segreta e gli altri cercano di scoprirla lettera dopo lettera.
+- **Dado**: uno o due dadi a sei facce.
 
 ## Installazione
 
