@@ -9,6 +9,7 @@ Link: https://eleonoracortese.github.io/M8sGames/
 - **Guess the Word**: fai indovinare la parola alla tua squadra. Scegli le modalità della serata (Mimo, Disegno, Taboo): a inizio turno un dado decide come si gioca.
 - **Intesa Vincente**: fai indovinare la parola con una sola parola per volta, con pochi passi a disposizione.
 - **1-2-3 Contatto**: un giocatore sceglie una parola segreta e gli altri cercano di scoprirla lettera dopo lettera.
+- **Paroliere**: una griglia di 16 lettere e un timer; ognuno scrive su carta le parole che trova.
 - **Dado**: uno o due dadi a sei facce.
 
 ## Installazione

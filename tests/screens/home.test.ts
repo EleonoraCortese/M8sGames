@@ -43,4 +43,10 @@ describe('Home after Guess the Word', () => {
     expect(tile.classList.contains('hero')).toBe(true);
     expect(tile.textContent).toMatch(/Mimo · Disegno · Taboo/);
   });
+
+  it('opens the Paroliere from its tile', async () => {
+    render(Home);
+    await fireEvent.click(screen.getByRole('button', { name: /Paroliere/ }));
+    expect(app.screen).toBe('paroliere');
+  });
 });
