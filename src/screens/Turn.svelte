@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app, drawWord, reportWord } from '../lib/store.svelte';
-  import { GAMES } from '../lib/games/registry';
-  import { passesLeft, recordOutcome, skipCurrent, timeUp } from '../lib/games/session';
+  import { passesLeft, recordOutcome, showsForbidden, skipCurrent, timeUp, turnOutcomes } from '../lib/games/session';
   import { pause, remainingMs, resume } from '../lib/games/timer';
   import type { Outcome } from '../lib/types';
   import { fitFontSize } from '../lib/fit';
@@ -10,7 +9,6 @@
   import ExitGame from './game/ExitGame.svelte';
 
   const session = $derived(app.session!);
-  const def = $derived(GAMES[session.settings.game]);
   const name = $derived(session.settings.participants[session.turnIndex % session.settings.participants.length]);
   const paused = $derived(session.timer?.pausedRemainingMs != null);
   const left = $derived(passesLeft(session));
@@ -23,7 +21,7 @@
 
   const wordText = $derived(session.current ? session.current.w + (session.current.d === 3 ? ' ★' : '') : '');
   const wordSize = $derived(fitFontSize(wordText, 3.2, Math.max(0, areaWidth - 40))); // 40px = padding della carta
-  const forbidden = $derived(def.showForbidden ? (session.current?.t ?? []) : []);
+  const forbidden = $derived(showsForbidden(session) ? (session.current?.t ?? []) : []);
 
   const ms = $derived(session.timer ? remainingMs(session.timer, now) : 0);
   const clock = $derived.by(() => {
@@ -121,7 +119,7 @@
       <ExitGame bind:open={exiting} />
     {:else}
       <div class="main-buttons">
-        {#each def.outcomes as o (o)}
+        {#each turnOutcomes(session) as o (o)}
           <button
             class="btn big {o}"
             disabled={o === 'pass' && left === 0}

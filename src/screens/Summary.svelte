@@ -1,12 +1,11 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
-  import { GAMES } from '../lib/games/registry';
-  import { confirmSummary, editOutcome, turnPoints } from '../lib/games/session';
+  import { confirmSummary, editOutcome, turnOutcomes, turnPoints } from '../lib/games/session';
   import type { Outcome } from '../lib/types';
   import ExitGame from './game/ExitGame.svelte';
 
   const session = $derived(app.session!);
-  const outcomes = $derived(GAMES[session.settings.game].outcomes);
+  const outcomes = $derived(turnOutcomes(session));
   const points = $derived(turnPoints(session.turn, session.settings.points));
   const name = $derived(session.settings.participants[session.turnIndex % session.settings.participants.length]);
 

@@ -6,10 +6,9 @@
   import { THEMES, themeStyle } from '../lib/games/theme';
   import Icon from '../components/Icon.svelte';
 
-  const order: GameId[] = ['mimo', 'disegno', 'taboo', 'intesa', 'fronte', 'contatto'];
+  const order: GameId[] = ['guess', 'intesa', 'contatto'];
   const short: Record<GameId, string> = {
-    mimo: 'Mimo', disegno: 'Disegno', taboo: 'Taboo',
-    intesa: 'Intesa Vincente', fronte: 'Telefono in fronte', contatto: '1-2-3 Contatto',
+    guess: 'Guess the Word', intesa: 'Intesa Vincente', contatto: '1-2-3 Contatto',
   };
   const resumable = $derived(app.session !== null && app.session.phase !== 'finished');
 

@@ -9,8 +9,8 @@ import type { WordEntry } from '../../../src/lib/types';
 
 const w = (s: string): WordEntry => ({ w: s, d: 1, g: ['mimo'], cat: 'x' });
 const settings = (over: Partial<GameSettings> = {}): GameSettings => ({
-  game: 'mimo', participants: ['Blu', 'Rossi'], seconds: 60, difficulties: [1],
-  categories: ['x'], points: GAMES.mimo.points, end: { type: 'score', value: 15 }, ...over,
+  game: 'guess', modes: ['mimo'], participants: ['Blu', 'Rossi'], seconds: 60, difficulties: [1],
+  categories: ['x'], points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 }, ...over,
 });
 const e = (word: string, outcome: TurnEntry['outcome']): TurnEntry => ({ word: w(word), outcome });
 
@@ -42,7 +42,7 @@ describe('validateSetup', () => {
 
 describe('scoring', () => {
   it('taboo scoring', () => {
-    const pts = GAMES.taboo.points;
+    const pts = GAMES.guess.points;
     expect(turnPoints([e('a', 'correct'), e('b', 'taboo'), e('c', 'correct'), e('d', 'pass')], pts)).toBe(1);
   });
   it('editOutcome changes points', () => {
@@ -59,7 +59,7 @@ describe('scoring', () => {
 
 describe('turn flow', () => {
   it('intesa limits passes', () => {
-    const st = settings({ game: 'intesa', maxPasses: 3 });
+    const st = settings({ game: 'intesa', modes: undefined, maxPasses: 3 });
     let s = beginTurn(newSession(st), 0, w('a'));
     expect(passesLeft(s)).toBe(3);
     for (const n of ['b', 'c', 'd']) s = recordOutcome(s, 'pass', w(n));

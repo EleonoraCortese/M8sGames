@@ -4,7 +4,8 @@
   import pencil from '@tabler/icons/outline/pencil.svg?raw';
   import messageOff from '@tabler/icons/outline/message-off.svg?raw';
   import users from '@tabler/icons/outline/users.svg?raw';
-  import deviceMobile from '@tabler/icons/outline/device-mobile.svg?raw';
+  import cards from '@tabler/icons/outline/cards.svg?raw';
+  import questionMark from '@tabler/icons/outline/question-mark.svg?raw';
   import letterCase from '@tabler/icons/outline/letter-case.svg?raw';
   import arrowLeft from '@tabler/icons/outline/arrow-left.svg?raw';
   import arrowRight from '@tabler/icons/outline/arrow-right.svg?raw';
@@ -16,7 +17,7 @@
 
   const ICONS = {
     'hand-stop': handStop, pencil, 'message-off': messageOff, users,
-    'device-mobile': deviceMobile, 'letter-case': letterCase,
+    cards, 'question-mark': questionMark, 'letter-case': letterCase,
     'arrow-left': arrowLeft, 'arrow-right': arrowRight, settings, package: pkg, play, trophy, dice,
   } as const;
   export type IconName = keyof typeof ICONS;

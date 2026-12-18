@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Difficulty, Outcome, WordGame } from '../lib/types';
+  import type { Difficulty, Mode, Outcome, WordGame, WordTag } from '../lib/types';
   import { GAMES } from '../lib/games/registry';
   import { THEMES } from '../lib/games/theme';
   import Icon from '../components/Icon.svelte';
@@ -8,7 +8,7 @@
   import { CATEGORIES } from '../lib/words/dictionary';
   import { app, allWords } from '../lib/store.svelte';
 
-  const game = (app.setupGame ?? 'mimo') as WordGame;
+  const game = (app.setupGame ?? 'guess') as WordGame;
   const def = GAMES[game];
   const label = def.mode === 'teams' ? 'Squadra' : 'Giocatore';
   // Saved settings may come from an older version: validate each field, fall back to defaults.
@@ -52,8 +52,11 @@
   let endType = $state<'score' | 'rounds'>(savedEnd.type === 'rounds' ? 'rounds' : 'score');
   let endValue = $state(isNum(savedEnd.value) ? savedEnd.value : 15);
 
+  let modes = $state<Mode[]>(['mimo', 'disegno', 'taboo']);
+
   const settings = $derived<GameSettings>({
     game,
+    ...(game === 'guess' ? { modes: [...modes] } : {}),
     participants: participants.map((p) => p.trim()),
     seconds,
     difficulties,
@@ -63,13 +66,12 @@
     end: { type: endType, value: endValue },
   });
 
+  const tags = $derived<WordTag[]>(game === 'intesa' ? ['intesa'] : modes);
   const poolEmpty = $derived(
-    buildPool(allWords(), {
-      game,
-      difficulties,
-      categories,
-      reported: new Set(app.reported),
-    }).length === 0,
+    tags.some(
+      (tag) =>
+        buildPool(allWords(), { tag, difficulties, categories, reported: new Set(app.reported) }).length === 0,
+    ),
   );
   const message = $derived(
     poolEmpty ? 'Nessuna parola disponibile con questi filtri' : validateSetup(settings),

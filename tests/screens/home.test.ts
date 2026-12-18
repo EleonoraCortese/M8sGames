@@ -14,14 +14,14 @@ describe('Home', () => {
     render(Home);
     expect(screen.getByText('1-2-3 Contatto')).toBeTruthy();
     expect(screen.queryByText(/Riprendi partita/)).toBeNull();
-    await fireEvent.click(screen.getByText('Taboo'));
+    await fireEvent.click(screen.getByText('Guess the Word'));
     expect(app.screen).toBe('setup');
-    expect(app.setupGame).toBe('taboo');
+    expect(app.setupGame).toBe('guess');
   });
 
   it('offers resume for an unfinished session', async () => {
     app.session = newSession({
-      game: 'mimo', participants: ['A', 'B'], seconds: 60, difficulties: [1], categories: ['x'],
+      game: 'guess', modes: ['mimo'], participants: ['A', 'B'], seconds: 60, difficulties: [1], categories: ['x'],
       points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 },
     });
     render(Home);

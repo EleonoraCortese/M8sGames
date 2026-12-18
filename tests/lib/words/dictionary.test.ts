@@ -144,3 +144,9 @@ describe('dictionary', () => {
     expect(BASE_WORDS.every((w) => CATEGORIES.some((c) => c.id === w.cat))).toBe(true);
   });
 });
+
+describe('Telefono sulla fronte is gone', () => {
+  it('no word is tagged fronte', () => {
+    expect(BASE_WORDS.filter((e) => (e.g as string[]).includes('fronte'))).toEqual([]);
+  });
+});

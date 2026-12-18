@@ -1,7 +1,7 @@
 import { normalizeKey } from '../normalize';
-import type { CategoryFile, WordGame } from '../types';
+import type { CategoryFile, WordTag } from '../types';
 
-const GAMES: readonly WordGame[] = ['mimo', 'disegno', 'taboo', 'intesa', 'fronte'];
+const GAMES: readonly WordTag[] = ['mimo', 'disegno', 'taboo', 'intesa'];
 const BANNED = new Set(
   'il lo la i gli le un uno una di a da in con su per tra fra e o ma che se'.split(' '),
 );
@@ -48,7 +48,7 @@ function sharedStem(a: string, b: string): boolean {
 export function validateDictionary(files: CategoryFile[]): string[] {
   const errors: string[] = [];
   const seen = new Map<string, string>();
-  const perGame = new Map<WordGame, number[]>(GAMES.map((g) => [g, [0, 0, 0]]));
+  const perGame = new Map<WordTag, number[]>(GAMES.map((g) => [g, [0, 0, 0]]));
 
   for (const file of files) {
     for (const entry of file.words) {

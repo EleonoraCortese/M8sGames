@@ -9,7 +9,7 @@ import { newSession } from '../../src/lib/games/session';
 beforeEach(() => {
   localStorage.clear();
   resetApp();
-  app.setupGame = 'taboo';
+  app.setupGame = 'guess';
 });
 
 const startBtn = () => screen.getByRole('button', { name: 'Inizia' }) as HTMLButtonElement;
@@ -47,10 +47,10 @@ describe('Setup', () => {
     await fireEvent.click(startBtn());
     flushSync();
     expect(app.screen).toBe('game');
-    expect(app.session?.settings.game).toBe('taboo');
+    expect(app.session?.settings.game).toBe('guess');
     expect(app.session?.settings.end).toEqual({ type: 'score', value: 15 });
-    expect(app.lastSettings.taboo).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem('fg:v1:session')!).settings.game).toBe('taboo');
+    expect(app.lastSettings.guess).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem('fg:v1:session')!).settings.game).toBe('guess');
   });
 
   it('disables start when the end value is cleared', async () => {
@@ -62,8 +62,8 @@ describe('Setup', () => {
 
   it('keeps saved categories, drops stale ids and enables new packs', () => {
     app.packs = [{ id: 'p-new', name: 'Nuovo', games: ['taboo'], entries: [{ w: 'zzz', t: ['a', 'b', 'c', 'd'] }] }];
-    app.lastSettings.taboo = {
-      game: 'taboo', participants: ['A', 'B'], seconds: 60, difficulties: [1, 2, 3],
+    app.lastSettings.guess = {
+      game: 'guess', modes: ['mimo', 'disegno', 'taboo'], participants: ['A', 'B'], seconds: 60, difficulties: [1, 2, 3],
       categories: [CATEGORIES[0].id, 'gone'], points: { correct: 1, pass: 0, taboo: -1 },
       end: { type: 'score', value: 15 },
     };
@@ -75,7 +75,7 @@ describe('Setup', () => {
   });
 
   it('tolerates a saved entry with missing or malformed fields', async () => {
-    (app.lastSettings as Record<string, unknown>).taboo = {
+    (app.lastSettings as Record<string, unknown>).guess = {
       participants: ['A', 'B'], categories: 'x', end: { type: 'score' }, points: null, difficulties: 7,
     };
     render(Setup);
@@ -87,37 +87,37 @@ describe('Setup', () => {
   });
 
   it('tolerates a saved entry that is not an object', () => {
-    (app.lastSettings as Record<string, unknown>).taboo = 'oops';
+    (app.lastSettings as Record<string, unknown>).guess = 'oops';
     render(Setup);
     expect(startBtn().disabled).toBe(false);
   });
 
   it('asks before replacing an unfinished game', async () => {
     app.session = newSession({
-      game: 'mimo', participants: ['X', 'Y'], seconds: 60, difficulties: [1], categories: ['x'],
+      game: 'guess', modes: ['mimo'], participants: ['X', 'Y'], seconds: 60, difficulties: [1], categories: ['x'],
       points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 },
     });
     render(Setup);
     await fireEvent.click(startBtn());
     expect(screen.getByText("C'è una partita in corso: iniziarne una nuova la cancella")).toBeTruthy();
-    expect(app.session?.settings.game).toBe('mimo');
+    expect(app.session?.settings.modes).toEqual(['mimo']);
     expect(app.screen).toBe('home');
     await fireEvent.click(screen.getByRole('button', { name: 'Annulla' }));
     expect(screen.queryByText(/partita in corso/)).toBeNull();
     await fireEvent.click(startBtn());
     await fireEvent.click(screen.getByRole('button', { name: 'Inizia nuova partita' }));
-    expect(app.session?.settings.game).toBe('taboo');
+    expect(app.session?.settings.game).toBe('guess');
     expect(app.screen).toBe('game');
   });
 
   it('does not ask when the previous game is finished', async () => {
     const old = newSession({
-      game: 'mimo', participants: ['X', 'Y'], seconds: 60, difficulties: [1], categories: ['x'],
+      game: 'guess', modes: ['mimo'], participants: ['X', 'Y'], seconds: 60, difficulties: [1], categories: ['x'],
       points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 },
     });
     app.session = { ...old, phase: 'finished' };
     render(Setup);
     await fireEvent.click(startBtn());
-    expect(app.session?.settings.game).toBe('taboo');
+    expect(app.session?.settings.game).toBe('guess');
   });
 });

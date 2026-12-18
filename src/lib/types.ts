@@ -1,12 +1,15 @@
 export type Mode = 'mimo' | 'disegno' | 'taboo';
-export type WordGame = 'mimo' | 'disegno' | 'taboo' | 'intesa' | 'fronte';
+/** Etichette del dizionario: per quali modalità/giochi va bene una parola. */
+export type WordTag = Mode | 'intesa';
+/** Giochi a parole con squadre, timer e punti. */
+export type WordGame = 'guess' | 'intesa';
 export type GameId = WordGame | 'contatto';
 export type Difficulty = 1 | 2 | 3;
 
 export interface WordEntry {
   w: string; // testo mostrato
   d: Difficulty;
-  g: WordGame[]; // giochi adatti
+  g: WordTag[]; // modalità/giochi adatti
   t?: string[]; // parole vietate (obbligatorie, 4-5, se g include 'taboo')
   cat: string; // id categoria (da file o pacchetto)
   custom?: boolean; // true se da pacchetto personalizzato
@@ -22,7 +25,7 @@ export interface CategoryFile {
 export interface CustomPack {
   id: string;
   name: string;
-  games: WordGame[];
+  games: WordTag[];
   entries: { w: string; t?: string[] }[];
 }
 

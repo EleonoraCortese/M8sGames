@@ -1,8 +1,8 @@
-import type { Difficulty, WordEntry, WordGame } from '../types';
+import type { Difficulty, WordEntry, WordTag } from '../types';
 import { normalizeKey } from '../normalize';
 
 export interface PoolFilter {
-  game: WordGame;
+  tag: WordTag; // modalità (guess) o 'intesa'
   difficulties: Difficulty[]; // non si applica alle voci custom
   categories: string[]; // id categorie base attive + id pacchetti attivi
   reported: Set<string>; // chiavi normalizzate escluse per sempre
@@ -14,10 +14,10 @@ export function buildPool(all: WordEntry[], f: PoolFilter): WordEntry[] {
   const seen = new Set<string>();
   const out: WordEntry[] = [];
   for (const e of all) {
-    if (!e.g.includes(f.game)) continue;
+    if (!e.g.includes(f.tag)) continue;
     if (!f.categories.includes(e.cat)) continue;
     if (!e.custom && !f.difficulties.includes(e.d)) continue;
-    if (f.game === 'taboo' && !(e.t && e.t.length >= 1)) continue;
+    if (f.tag === 'taboo' && !(e.t && e.t.length >= 1)) continue;
     const key = normalizeKey(e.w);
     if (f.reported.has(key) || seen.has(key)) continue;
     seen.add(key);

@@ -1,9 +1,12 @@
-import type { Difficulty, Outcome, WordEntry, WordGame } from '../types';
+import type { Difficulty, Mode, Outcome, WordEntry, WordGame } from '../types';
+import { GAMES } from './registry';
+import { MODES } from './modes';
 import { normalizeKey } from '../normalize';
 import { startTimer, type TimerState } from './timer';
 
 export interface GameSettings {
   game: WordGame;
+  modes?: Mode[]; // solo Guess the Word: modalità attive (almeno una)
   participants: string[]; // squadre o giocatori
   seconds: number;
   difficulties: Difficulty[];
@@ -29,9 +32,11 @@ export interface Session {
   turn: TurnEntry[];
   current: WordEntry | null;
   timer: TimerState | null;
+  mode: Mode | null; // Guess the Word: modalità del turno (null finché non si tira il dado)
 }
 
 export function validateSetup(s: GameSettings): string | null {
+  if (s.game === 'guess' && !(s.modes && s.modes.length > 0)) return 'Scegli almeno una modalità';
   if (s.participants.length < 2) return 'Servono almeno 2 partecipanti';
   const keys = s.participants.map(normalizeKey);
   if (keys.some((k) => k === '')) return 'Ogni partecipante deve avere un nome';
@@ -55,7 +60,29 @@ export function newSession(s: GameSettings): Session {
     turn: [],
     current: null,
     timer: null,
+    mode: fixedMode(s),
   };
+}
+
+/** La modalità di ogni turno quando ce n'è una sola (niente dado), altrimenti null. */
+export function fixedMode(s: GameSettings): Mode | null {
+  if (s.game !== 'guess' || !s.modes) return null;
+  const unique = [...new Set(s.modes)];
+  return unique.length === 1 ? unique[0] : null;
+}
+
+/** Il dado (o la scelta del giocatore) fissa la modalità del turno, una volta sola. */
+export function setMode(s: Session, m: Mode): Session {
+  if (s.phase !== 'handoff' || s.mode !== null || !s.settings.modes?.includes(m)) return s;
+  return { ...s, mode: m };
+}
+
+export function turnOutcomes(s: Session): Outcome[] {
+  return s.settings.game === 'guess' && s.mode ? MODES[s.mode].outcomes : GAMES[s.settings.game].outcomes;
+}
+
+export function showsForbidden(s: Session): boolean {
+  return s.settings.game === 'guess' && s.mode ? MODES[s.mode].showForbidden : GAMES[s.settings.game].showForbidden;
 }
 
 export function endTurn(s: Session): Session {
@@ -63,6 +90,7 @@ export function endTurn(s: Session): Session {
 }
 
 export function beginTurn(s: Session, now: number, first: WordEntry | null): Session {
+  if (s.settings.game === 'guess' && s.mode === null) return s;
   const started: Session = {
     ...s,
     phase: 'turn',
@@ -121,7 +149,7 @@ export function confirmSummary(s: Session): Session {
 
 export function nextTurn(s: Session): Session {
   if (s.phase !== 'standings') return s;
-  return { ...s, phase: 'handoff', turnIndex: s.turnIndex + 1, turn: [] };
+  return { ...s, phase: 'handoff', turnIndex: s.turnIndex + 1, turn: [], mode: fixedMode(s.settings) };
 }
 
 /** Tempo scaduto: la parola sullo schermo entra nel riepilogo come passo "allo scadere". */

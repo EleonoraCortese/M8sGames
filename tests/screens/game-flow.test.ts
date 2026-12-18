@@ -6,7 +6,7 @@ import App from '../../src/App.svelte';
 import { app, resetApp } from '../../src/lib/store.svelte';
 import { GAMES } from '../../src/lib/games/registry';
 import { newSession, type GameSettings } from '../../src/lib/games/session';
-import type { WordGame } from '../../src/lib/types';
+import type { WordTag } from '../../src/lib/types';
 
 const release = vi.hoisted(() => vi.fn());
 vi.mock('../../src/lib/device', () => ({
@@ -18,18 +18,21 @@ vi.mock('../../src/lib/device', () => ({
 
 const WORDS = ['Alfabeto1', 'Bicicletta2', 'Cammello3', 'Dirigibile4', 'Elefante5', 'Farfalla6'];
 
-function start(game: WordGame, over: Partial<GameSettings> = {}) {
+/** Avvia una partita: una modalità di Guess the Word (fissa, quindi senza dado) oppure Intesa. */
+function start(kind: WordTag, over: Partial<GameSettings> = {}) {
+  const game = kind === 'intesa' ? 'intesa' : 'guess';
   const g = GAMES[game];
   app.packs = [
     {
       id: 'tp',
       name: 'Test',
-      games: [game],
+      games: [kind],
       entries: WORDS.map((w) => ({ w, t: ['uno', 'due', 'tre', 'quattro'] })),
     },
   ];
   app.session = newSession({
     game,
+    ...(game === 'guess' ? { modes: [kind as Exclude<WordTag, 'intesa'>] } : {}),
     participants: ['Ale', 'Bea'],
     seconds: 30,
     difficulties: [1, 2, 3],
@@ -73,12 +76,6 @@ describe('game flow', () => {
     expect(screen.getByText('Ale')).toBeTruthy();
     expect(shownWords()).toEqual([]);
     expect(screen.queryByText(/fronte/)).toBeNull();
-  });
-
-  it('fronte handoff shows the forehead hint', () => {
-    start('fronte');
-    render(App);
-    expect(screen.getByText('Tienilo sulla fronte con lo schermo verso gli altri')).toBeTruthy();
   });
 
   it('full turn', async () => {
@@ -238,32 +235,6 @@ describe('scroll reset', () => {
     scrollTo.mockClear();
     await click('Vai');
     expect(scrollTo).toHaveBeenCalledWith(0, 0);
-  });
-});
-
-describe('telefono sulla fronte countdown', () => {
-  it('hides the word during the 3-2-1 countdown, then starts the turn', async () => {
-    start('fronte');
-    render(App);
-    await click('Vai');
-    expect(device.primeAudio).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Mettilo sulla fronte')).toBeTruthy();
-    expect(screen.getByText('3')).toBeTruthy();
-    expect(shownWords()).toEqual([]);
-    expect(app.session?.phase).toBe('handoff');
-    vi.advanceTimersByTime(1000);
-    flushSync();
-    expect(screen.getByText('2')).toBeTruthy();
-    expect(shownWords()).toEqual([]);
-    vi.advanceTimersByTime(1000);
-    flushSync();
-    expect(screen.getByText('1')).toBeTruthy();
-    expect(shownWords()).toEqual([]);
-    vi.advanceTimersByTime(1000);
-    flushSync();
-    expect(app.session?.phase).toBe('turn');
-    expect(app.session?.timer?.endAt).toBe(Date.now() + 30_000);
-    expect(shownWords()).toHaveLength(1);
   });
 });
 

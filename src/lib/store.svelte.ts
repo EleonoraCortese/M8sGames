@@ -52,8 +52,10 @@ export function allWords(): WordEntry[] {
 export function drawWord(): WordEntry | null {
   const s = app.session?.settings;
   if (!s) return null;
+  const tag = s.game === 'intesa' ? 'intesa' : app.session!.mode;
+  if (!tag) return null;
   const pool = buildPool(allWords(), {
-    game: s.game,
+    tag,
     difficulties: s.difficulties,
     categories: s.categories,
     reported: new Set(app.reported),

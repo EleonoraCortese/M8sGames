@@ -1,15 +1,16 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
-  import { GAMES } from '../lib/games/registry';
   import { parsePackText } from '../lib/words/packs';
-  import type { CustomPack, WordGame } from '../lib/types';
+  import type { CustomPack, WordTag } from '../lib/types';
 
-  const WORD_GAMES = Object.keys(GAMES) as WordGame[];
+  // Per quali modalità di Guess the Word (o per Intesa Vincente) vale il pacchetto.
+  const WORD_GAMES: WordTag[] = ['mimo', 'disegno', 'taboo', 'intesa'];
+  const TAG_NAMES: Record<WordTag, string> = { mimo: 'Mimo', disegno: 'Disegno', taboo: 'Taboo', intesa: 'Intesa Vincente' };
 
   let editing = $state(false);
   let editId = $state<string | null>(null);
   let name = $state('');
-  let games = $state<WordGame[]>([]);
+  let games = $state<WordTag[]>([]);
   let text = $state('');
   let deleting = $state<string | null>(null);
 
@@ -54,7 +55,7 @@
     editing = true;
   }
 
-  function toggleGame(g: WordGame) {
+  function toggleGame(g: WordTag) {
     games = games.includes(g) ? games.filter((x) => x !== g) : [...games, g];
   }
 
@@ -88,7 +89,7 @@
     <div class="games">
       {#each WORD_GAMES as g (g)}
         <button class="btn chip" class:primary={games.includes(g)} aria-pressed={games.includes(g)} onclick={() => toggleGame(g)}>
-          {GAMES[g].name}
+          {TAG_NAMES[g]}
         </button>
       {/each}
     </div>
@@ -114,7 +115,7 @@
       <div class="pack">
         <strong>{p.name}</strong>
         <span class="hint">
-          {p.entries.length} {p.entries.length === 1 ? 'parola' : 'parole'} · {p.games.map((g) => GAMES[g].name).join(', ')}
+          {p.entries.length} {p.entries.length === 1 ? 'parola' : 'parole'} · {p.games.map((g) => TAG_NAMES[g]).join(', ')}
         </span>
         {#if deleting === p.id}
           <p>Eliminare «{p.name}»?</p>

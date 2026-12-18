@@ -5,7 +5,7 @@ import { newSession } from '../../src/lib/games/session';
 const put = (key: string, v: unknown) => localStorage.setItem('fg:v1:' + key, JSON.stringify(v));
 
 const session = newSession({
-  game: 'mimo', participants: ['A', 'B'], seconds: 60, difficulties: [1], categories: ['x'],
+  game: 'guess', modes: ['mimo'], participants: ['A', 'B'], seconds: 60, difficulties: [1], categories: ['x'],
   points: { correct: 1, pass: 0, taboo: 0 }, end: { type: 'score', value: 15 },
 });
 
@@ -17,14 +17,14 @@ describe('loadState shape guards', () => {
     put('packs', [{ id: 'p', name: 'P', games: ['mimo'], entries: [{ w: 'x' }] }]);
     put('history', { a: 1 });
     put('reported', ['a']);
-    put('settings', { mimo: session.settings });
+    put('settings', { guess: session.settings });
     put('contatto', { word: 'CIAO', found: [false, true, false, false] });
     const s = loadState();
     expect(s.session).toEqual(session);
     expect(s.packs).toHaveLength(1);
     expect(s.history).toEqual({ a: 1 });
     expect(s.reported).toEqual(['a']);
-    expect(s.lastSettings.mimo).toEqual(session.settings);
+    expect(s.lastSettings.guess).toEqual(session.settings);
     expect(s.contatto.word).toBe('CIAO');
   });
 

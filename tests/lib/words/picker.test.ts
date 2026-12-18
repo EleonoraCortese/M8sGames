@@ -3,7 +3,7 @@ import { buildPool, pickWord, type PoolFilter } from '../../../src/lib/words/pic
 import type { WordEntry } from '../../../src/lib/types';
 
 const base: PoolFilter = {
-  game: 'mimo',
+  tag: 'mimo',
   difficulties: [1, 2],
   categories: ['a'],
   reported: new Set(),
@@ -33,7 +33,7 @@ describe('buildPool', () => {
       e('vuota', { g: ['taboo'], t: [] }),
       e('con', { g: ['taboo'], t: ['a', 'b', 'c', 'd'] }),
     ];
-    expect(buildPool(all, { ...base, game: 'taboo' }).map((x) => x.w)).toEqual(['con']);
+    expect(buildPool(all, { ...base, tag: 'taboo' }).map((x) => x.w)).toEqual(['con']);
   });
   it('excludes reported words', () => {
     const pool = buildPool([e('Perché'), e('ciao')], { ...base, reported: new Set(['perche']) });
@@ -68,5 +68,16 @@ describe('pickWord', () => {
     const h = {};
     pickWord([e('a')], h, 1);
     expect(h).toEqual({});
+  });
+});
+
+describe('buildPool by mode', () => {
+  it('returns only words tagged for the requested mode', () => {
+    const all: WordEntry[] = [
+      { w: 'Sole', d: 1, g: ['mimo', 'disegno'], cat: 'c' },
+      { w: 'Idea', d: 1, g: ['taboo'], t: ['a'], cat: 'c' },
+    ];
+    const pool = buildPool(all, { tag: 'disegno', difficulties: [1], categories: ['c'], reported: new Set() });
+    expect(pool.map((x) => x.w)).toEqual(['Sole']);
   });
 });
