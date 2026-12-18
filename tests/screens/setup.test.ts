@@ -22,7 +22,7 @@ describe('Setup', () => {
       await fireEvent.click(screen.getByRole('checkbox', { name: c.name }));
     }
     expect(startBtn().disabled).toBe(true);
-    expect(screen.getByText(/Nessuna parola disponibile/)).toBeTruthy();
+    expect(screen.getByText(/Nessuna parola/)).toBeTruthy();
   });
 
   it('shows no-words message when every difficulty is off', async () => {
@@ -31,7 +31,7 @@ describe('Setup', () => {
       await fireEvent.click(screen.getByRole('checkbox', { name: `Difficoltà ${d}` }));
     }
     expect(startBtn().disabled).toBe(true);
-    expect(screen.getByText(/Nessuna parola disponibile/)).toBeTruthy();
+    expect(screen.getByText(/Nessuna parola/)).toBeTruthy();
   });
 
   it('start disabled with duplicate team names', async () => {
@@ -119,5 +119,58 @@ describe('Setup', () => {
     render(Setup);
     await fireEvent.click(startBtn());
     expect(app.session?.settings.game).toBe('guess');
+  });
+});
+
+describe('Setup: Guess the Word modes', () => {
+  const mode = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
+
+  it('offers the three modes, all on by default', () => {
+    render(Setup);
+    expect(screen.getByText('Modalità')).toBeTruthy();
+    for (const m of ['Mimo', 'Disegno', 'Taboo']) expect(mode(m).checked).toBe(true);
+  });
+
+  it('starts from the saved modes', () => {
+    app.lastSettings.guess = {
+      game: 'guess', modes: ['taboo'], participants: ['A', 'B'], seconds: 60, difficulties: [1, 2, 3],
+      categories: CATEGORIES.map((c) => c.id), points: { correct: 1, pass: 0, taboo: -1 }, end: { type: 'score', value: 15 },
+    };
+    render(Setup);
+    expect(mode('Mimo').checked).toBe(false);
+    expect(mode('Taboo').checked).toBe(true);
+  });
+
+  it('needs at least one mode', async () => {
+    render(Setup);
+    for (const m of ['Mimo', 'Disegno', 'Taboo']) await fireEvent.click(mode(m));
+    expect(screen.getByText('Scegli almeno una modalità')).toBeTruthy();
+    expect(startBtn().disabled).toBe(true);
+  });
+
+  it('names the mode that has no words with the current filters', async () => {
+    app.packs = [{ id: 'solo-mimo', name: 'Solo mimo', games: ['mimo'], entries: [{ w: 'Saltare' }] }];
+    render(Setup);
+    for (const c of CATEGORIES) await fireEvent.click(screen.getByRole('checkbox', { name: c.name }));
+    await fireEvent.click(mode('Taboo'));
+    expect(screen.getByText('Nessuna parola per Disegno con questi filtri')).toBeTruthy();
+    expect(startBtn().disabled).toBe(true);
+    await fireEvent.click(mode('Disegno'));
+    expect(startBtn().disabled).toBe(false);
+  });
+
+  it('shows the forbidden-word points only with Taboo on', async () => {
+    render(Setup);
+    expect(screen.getByText('Punti per parola vietata')).toBeTruthy();
+    await fireEvent.click(mode('Taboo'));
+    expect(screen.queryByText('Punti per parola vietata')).toBeNull();
+  });
+
+  it('saves the chosen modes in the game', async () => {
+    render(Setup);
+    await fireEvent.click(mode('Disegno'));
+    await fireEvent.click(startBtn());
+    expect(app.session?.settings.modes).toEqual(['mimo', 'taboo']);
+    expect(app.lastSettings.guess?.modes).toEqual(['mimo', 'taboo']);
   });
 });

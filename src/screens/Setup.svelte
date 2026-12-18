@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Difficulty, Mode, Outcome, WordGame, WordTag } from '../lib/types';
   import { GAMES } from '../lib/games/registry';
-  import { THEMES } from '../lib/games/theme';
+  import { THEMES, themeStyle } from '../lib/games/theme';
+  import { MODES, MODE_ORDER } from '../lib/games/modes';
   import Icon from '../components/Icon.svelte';
   import { newSession, validateSetup, type GameSettings } from '../lib/games/session';
   import { buildPool } from '../lib/words/picker';
@@ -52,7 +53,8 @@
   let endType = $state<'score' | 'rounds'>(savedEnd.type === 'rounds' ? 'rounds' : 'score');
   let endValue = $state(isNum(savedEnd.value) ? savedEnd.value : 15);
 
-  let modes = $state<Mode[]>(['mimo', 'disegno', 'taboo']);
+  const savedModes = Array.isArray(last.modes) ? MODE_ORDER.filter((m) => (last.modes as unknown[]).includes(m)) : [];
+  let modes = $state<Mode[]>(savedModes.length > 0 ? savedModes : [...MODE_ORDER]);
 
   const settings = $derived<GameSettings>({
     game,
@@ -66,16 +68,22 @@
     end: { type: endType, value: endValue },
   });
 
-  const tags = $derived<WordTag[]>(game === 'intesa' ? ['intesa'] : modes);
-  const poolEmpty = $derived(
-    tags.some(
+  // Ogni modalità scelta (o Intesa) deve avere almeno una parola con i filtri attuali.
+  const tags = $derived<WordTag[]>(game === 'intesa' ? ['intesa'] : MODE_ORDER.filter((m) => modes.includes(m)));
+  const emptyTag = $derived(
+    tags.find(
       (tag) =>
         buildPool(allWords(), { tag, difficulties, categories, reported: new Set(app.reported) }).length === 0,
     ),
   );
   const message = $derived(
-    poolEmpty ? 'Nessuna parola disponibile con questi filtri' : validateSetup(settings),
+    emptyTag === undefined
+      ? validateSetup(settings)
+      : emptyTag === 'intesa'
+        ? 'Nessuna parola disponibile con questi filtri'
+        : `Nessuna parola per ${MODES[emptyTag].name} con questi filtri`,
   );
+  const hasTaboo = $derived(game === 'guess' ? modes.includes('taboo') : def.outcomes.includes('taboo'));
 
   function toggle<T>(list: T[], item: T): T[] {
     return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
@@ -105,6 +113,23 @@
     <h1>{def.name}</h1>
     <p>{def.description}</p>
   </div>
+
+  {#if game === 'guess'}
+    <h2>Modalità</h2>
+    <div class="chips">
+      {#each MODE_ORDER as m (m)}
+        <label class="chip mode" style={themeStyle(m)}>
+          <input
+            type="checkbox"
+            aria-label={MODES[m].name}
+            checked={modes.includes(m)}
+            onchange={() => (modes = toggle(modes, m))}
+          />
+          <span><Icon name={THEMES[m].icon} /> {MODES[m].name}</span>
+        </label>
+      {/each}
+    </div>
+  {/if}
 
   <h2>{def.mode === 'teams' ? 'Squadre' : 'Giocatori'}</h2>
   {#each participants as _, i (i)}
@@ -172,7 +197,7 @@
     <label class="field">Punti per indovinata
       <input type="number" bind:value={points.correct} />
     </label>
-    {#if def.outcomes.includes('taboo')}
+    {#if hasTaboo}
       <label class="field">Punti per parola vietata
         <input type="number" bind:value={points.taboo} />
       </label>
@@ -214,7 +239,7 @@
   .chip { position: relative; }
   .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
   .chip span {
-    display: block; padding: 0.7rem 1rem; border-radius: 999px; background: var(--surface);
+    display: flex; align-items: center; gap: 0.4rem; padding: 0.7rem 1rem; border-radius: 999px; background: var(--surface);
     border: 2px solid #404040;
   }
   .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
