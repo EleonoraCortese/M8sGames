@@ -39,11 +39,21 @@
     release = null;
   }
 
+  // Dopo ogni cambio di fase il pulsante nuovo compare nello stesso punto:
+  // per un attimo ignoriamo i tocchi, così un doppio tocco non lo preme.
+  const TAP_GUARD_MS = 400;
+  let lastChange = 0;
+  function go(next: Phase) {
+    phase = next;
+    lastChange = Date.now();
+  }
+  const tooSoon = () => Date.now() - lastChange < TAP_GUARD_MS;
+
   function check() {
     now = Date.now();
     if (phase !== 'running' || !timer) return;
     if (remainingMs(timer, now) <= 0) {
-      phase = 'over';
+      go('over');
       unlock();
       buzz();
       beep();
@@ -51,34 +61,35 @@
   }
 
   function start() {
-    if (phase !== 'ready') return;
+    if (phase !== 'ready' || tooSoon()) return;
     primeAudio();
     now = Date.now();
     timer = startTimer(now, app.paroliere.seconds);
-    phase = 'running';
+    go('running');
     lock();
   }
 
   function doPause() {
-    if (phase !== 'running' || !timer) return;
+    if (phase !== 'running' || !timer || tooSoon()) return;
     timer = pause(timer, Date.now());
-    phase = 'paused';
+    go('paused');
     unlock();
   }
 
   function doResume() {
-    if (phase !== 'paused' || !timer) return;
+    if (phase !== 'paused' || !timer || tooSoon()) return;
     primeAudio();
     now = Date.now();
     timer = resume(timer, now);
-    phase = 'running';
+    go('running');
     lock();
   }
 
   function newGrid() {
+    if (tooSoon()) return;
     cells = generateGrid();
     timer = null;
-    phase = 'ready';
+    go('ready');
     unlock();
   }
 

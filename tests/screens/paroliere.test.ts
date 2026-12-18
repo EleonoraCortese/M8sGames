@@ -97,6 +97,7 @@ describe('Paroliere', () => {
     await click('Nuova griglia');
     expect(cells()).toEqual([]);
     expect(screen.getByText('Griglia coperta')).toBeTruthy();
+    vi.advanceTimersByTime(500);
     await click('Via');
     expect(cells()).toHaveLength(16);
     expect(cells()).not.toEqual(first);
@@ -130,5 +131,27 @@ describe('Paroliere', () => {
     expect(device.buzz).not.toHaveBeenCalled();
     expect(device.beep).not.toHaveBeenCalled();
     expect(release).toHaveBeenCalled();
+  });
+
+  it('a double tap does not hit the button that takes the old one\'s place', async () => {
+    render(App);
+    await click('1 min');
+    await click('Via');
+    await click('Pausa');
+    expect(cells()).toHaveLength(16);
+    vi.advanceTimersByTime(500);
+    flushSync();
+    await click('Pausa');
+    expect(cells()).toEqual([]);
+    vi.advanceTimersByTime(500);
+    flushSync();
+    await click('Riprendi');
+    await click('Pausa');
+    expect(cells()).toHaveLength(16);
+    vi.advanceTimersByTime(61_000);
+    flushSync();
+    await click('Nuova griglia');
+    await click('Via');
+    expect(cells()).toEqual([]);
   });
 });
