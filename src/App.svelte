@@ -10,14 +10,15 @@
   import Packs from './screens/Packs.svelte';
   import Settings from './screens/Settings.svelte';
   import Dado from './screens/Dado.svelte';
-  import { themeStyle } from './lib/games/theme';
-  import type { GameId, Mode } from './lib/types';
+  import Paroliere from './screens/Paroliere.svelte';
+  import { themeStyle, type TileId } from './lib/games/theme';
 
   // Ogni gioco ha il suo colore: lo applichiamo a tutte le sue schermate.
-  const game = $derived<GameId | Mode | null>(
+  const game = $derived<TileId | null>(
     app.screen === 'setup' ? app.setupGame
     : app.screen === 'game' ? (app.session?.mode ?? app.session?.settings.game ?? null)
     : app.screen === 'contatto' ? 'contatto'
+    : app.screen === 'paroliere' ? 'paroliere'
     : null,
   );
 
@@ -51,5 +52,7 @@
   <Settings />
 {:else if app.screen === 'dado'}
   <Dado />
+{:else if app.screen === 'paroliere'}
+  <Paroliere />
 {/if}
 </div>

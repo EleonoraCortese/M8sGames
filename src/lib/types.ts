@@ -34,3 +34,8 @@ export interface ContattoState {
   word: string | null;
   found: boolean[]; // found ha la lunghezza di [...word]
 }
+
+/** Durata scelta per il Paroliere, in secondi (60-300, a passi di 60). */
+export interface ParoliereState {
+  seconds: number;
+}

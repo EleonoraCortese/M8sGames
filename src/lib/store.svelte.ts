@@ -1,4 +1,4 @@
-import type { ContattoState, CustomPack, GameId, WordEntry, WordGame } from './types';
+import type { ContattoState, ParoliereState, CustomPack, GameId, WordEntry, WordGame } from './types';
 import type { GameSettings, Session } from './games/session';
 import type { History } from './words/picker';
 import { buildPool, pickWord } from './words/picker';
@@ -6,9 +6,9 @@ import { packToEntries } from './words/packs';
 import { BASE_WORDS } from './words/dictionary';
 import { normalizeKey } from './normalize';
 import { load, save } from './storage';
-import { asContatto, asHistory, asLastSettings, asPacks, asReported, asSession } from './guards';
+import { asContatto, asHistory, asParoliere, asLastSettings, asPacks, asReported, asSession } from './guards';
 
-export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings' | 'dado';
+export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings' | 'dado' | 'paroliere';
 
 interface AppState {
   screen: Screen;
@@ -19,6 +19,7 @@ interface AppState {
   packs: CustomPack[];
   lastSettings: Partial<Record<WordGame, GameSettings>>;
   contatto: ContattoState;
+  paroliere: ParoliereState;
 }
 
 export function loadState(): AppState {
@@ -31,6 +32,7 @@ export function loadState(): AppState {
     packs: asPacks(load<unknown>('packs', [])),
     lastSettings: asLastSettings(load<unknown>('settings', {})),
     contatto: asContatto(load<unknown>('contatto', null)),
+    paroliere: asParoliere(load<unknown>('paroliere', null)),
   };
 }
 
@@ -43,6 +45,7 @@ $effect.root(() => {
   $effect(() => save('packs', $state.snapshot(app.packs)));
   $effect(() => save('settings', $state.snapshot(app.lastSettings)));
   $effect(() => save('contatto', $state.snapshot(app.contatto)));
+  $effect(() => save('paroliere', $state.snapshot(app.paroliere)));
 });
 
 export function allWords(): WordEntry[] {
@@ -81,5 +84,6 @@ export function resetApp(): void {
     packs: [],
     lastSettings: {},
     contatto: { word: null, found: [] },
+    paroliere: { seconds: 180 },
   } satisfies AppState);
 }

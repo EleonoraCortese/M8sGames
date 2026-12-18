@@ -1,5 +1,5 @@
 // Shape guards for data read back from localStorage (older versions or corruption).
-import type { ContattoState, CustomPack, Mode, WordGame, WordTag } from './types';
+import type { ContattoState, ParoliereState, CustomPack, Mode, WordGame, WordTag } from './types';
 import type { GameSettings, Session } from './games/session';
 import type { History } from './words/picker';
 
@@ -78,4 +78,11 @@ export function asContatto(v: unknown): ContattoState {
   )
     return v as unknown as ContattoState;
   return { word: null, found: [] };
+}
+
+const PAROLIERE_SECONDS = [60, 120, 180, 240, 300];
+
+export function asParoliere(v: unknown): ParoliereState {
+  if (isObj(v) && typeof v.seconds === 'number' && PAROLIERE_SECONDS.includes(v.seconds)) return { seconds: v.seconds };
+  return { seconds: 180 };
 }

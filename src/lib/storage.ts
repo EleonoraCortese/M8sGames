@@ -1,4 +1,4 @@
-export type StorageKey = 'settings' | 'history' | 'reported' | 'packs' | 'session' | 'contatto';
+export type StorageKey = 'settings' | 'history' | 'reported' | 'packs' | 'session' | 'contatto' | 'paroliere';
 
 const PREFIX = 'fg:v1:';
 

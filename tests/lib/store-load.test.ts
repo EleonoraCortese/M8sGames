@@ -74,3 +74,19 @@ describe('loadState shape guards', () => {
     expect(loadState().contatto).toEqual({ word: null, found: [] });
   });
 });
+
+describe('paroliere settings', () => {
+  it('keeps a valid duration', () => {
+    put('paroliere', { seconds: 120 });
+    expect(loadState().paroliere).toEqual({ seconds: 120 });
+  });
+  it.each([
+    ['missing', undefined],
+    ['out of range', { seconds: 90 }],
+    ['not a number', { seconds: '120' }],
+    ['not an object', 'oops'],
+  ])('%s -> 3 minutes', (_, v) => {
+    if (v !== undefined) put('paroliere', v);
+    expect(loadState().paroliere).toEqual({ seconds: 180 });
+  });
+});
