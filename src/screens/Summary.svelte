@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
   import { confirmSummary, editOutcome, turnOutcomes, turnPoints } from '../lib/games/session';
+  import { MODES } from '../lib/games/modes';
   import type { Outcome } from '../lib/types';
   import ExitGame from './game/ExitGame.svelte';
 
@@ -25,6 +26,9 @@
 
 <main>
   <h1>Riepilogo del turno</h1>
+  {#if session.settings.game === 'guess' && session.mode}
+    <p class="mode">{MODES[session.mode].name}</p>
+  {/if}
   <p class="who">{name}</p>
   <ul class="list">
     {#each session.turn as en, i (i)}
@@ -44,6 +48,7 @@
 </main>
 
 <style>
+  .mode { margin: -0.5rem 0 0.75rem; font-weight: 700; color: var(--accent); }
   .who { color: var(--accent-soft); font-size: 1.4rem; margin: 0 0 0.5rem; }
   .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
   .row { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: var(--surface); font-size: 1.2rem; text-align: left; }

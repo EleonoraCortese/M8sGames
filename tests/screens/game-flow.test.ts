@@ -300,3 +300,58 @@ describe('exit game', () => {
     expect(app.screen).toBe('home');
   });
 });
+
+describe('Guess the Word: mode die at the start of each turn', () => {
+  function startModes(modes: ('mimo' | 'disegno' | 'taboo')[]) {
+    app.packs = [
+      { id: 'tp', name: 'Test', games: ['mimo', 'disegno', 'taboo'], entries: WORDS.map((w) => ({ w, t: ['uno', 'due', 'tre', 'quattro'] })) },
+    ];
+    app.session = newSession({
+      game: 'guess', modes, participants: ['Ale', 'Bea'], seconds: 30, difficulties: [1, 2, 3],
+      categories: ['tp'], points: { ...GAMES.guess.points }, end: { type: 'score', value: 15 },
+    });
+    app.screen = 'game';
+  }
+
+  it('with one mode there is no die: Taboo shows the forbidden words and its button', async () => {
+    startModes(['taboo']);
+    render(App);
+    expect(screen.queryByRole('button', { name: 'Tira il dado' })).toBeNull();
+    expect(screen.getByText('Taboo')).toBeTruthy();
+    await click('Vai');
+    expect(screen.getByRole('button', { name: 'Parola vietata −1' })).toBeTruthy();
+    expect(screen.getByText('uno')).toBeTruthy();
+  });
+
+  it('with two modes the die decides; Vai appears only after the roll', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    startModes(['mimo', 'taboo']);
+    render(App);
+    expect(screen.queryByRole('button', { name: 'Vai' })).toBeNull();
+    await click('Tira il dado');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.session?.mode).toBe('mimo');
+    await click('Vai');
+    expect(screen.queryByRole('button', { name: 'Parola vietata −1' })).toBeNull();
+    expect(screen.queryByText('uno')).toBeNull();
+
+    vi.advanceTimersByTime(31_000);
+    flushSync();
+    expect(screen.getByText(/Riepilogo del turno/)).toBeTruthy();
+    expect(screen.getByText('Mimo')).toBeTruthy();
+    await click('Conferma');
+    await click(/Prossimo turno/);
+    expect(app.session?.mode).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tira il dado' })).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+
+  it('after a reload the mode of the turn is kept', async () => {
+    startModes(['mimo', 'taboo']);
+    app.session = { ...app.session!, mode: 'taboo' };
+    render(App);
+    expect(screen.queryByRole('button', { name: 'Tira il dado' })).toBeNull();
+    expect(screen.getByText('Taboo')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Vai' })).toBeTruthy();
+  });
+});

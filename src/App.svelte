@@ -11,12 +11,12 @@
   import Settings from './screens/Settings.svelte';
   import Dado from './screens/Dado.svelte';
   import { themeStyle } from './lib/games/theme';
-  import type { GameId } from './lib/types';
+  import type { GameId, Mode } from './lib/types';
 
   // Ogni gioco ha il suo colore: lo applichiamo a tutte le sue schermate.
-  const game = $derived<GameId | null>(
+  const game = $derived<GameId | Mode | null>(
     app.screen === 'setup' ? app.setupGame
-    : app.screen === 'game' ? (app.session?.settings.game ?? null)
+    : app.screen === 'game' ? (app.session?.mode ?? app.session?.settings.game ?? null)
     : app.screen === 'contatto' ? 'contatto'
     : null,
   );
