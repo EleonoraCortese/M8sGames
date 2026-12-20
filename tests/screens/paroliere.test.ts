@@ -203,3 +203,17 @@ describe('Paroliere', () => {
     expect(screen.getByText('Abbandonare la partita?')).toBeTruthy();
   });
 });
+
+describe('Paroliere clock', () => {
+  it('turns yellow near the end', async () => {
+    render(App);
+    await click('1 min');
+    await click('Via');
+    vi.advanceTimersByTime(30_000);
+    flushSync();
+    expect(document.querySelector('.clock')?.classList.contains('warn')).toBe(false);
+    vi.advanceTimersByTime(22_000);
+    flushSync();
+    expect(document.querySelector('.clock')?.classList.contains('warn')).toBe(true);
+  });
+});

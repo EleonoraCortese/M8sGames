@@ -23,6 +23,7 @@
     : app.screen === 'contatto' ? 'contatto'
     : app.screen === 'paroliere' ? 'paroliere'
     : app.screen === 'ncc' ? 'ncc'
+    : app.screen === 'dado' ? 'dado'
     : null,
   );
 

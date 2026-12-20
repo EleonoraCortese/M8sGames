@@ -234,3 +234,15 @@ describe('Nomi Cose Città', () => {
     expect(app.screen).toBe('home');
   });
 });
+
+describe('Nomi Cose Città clock', () => {
+  it('turns yellow near the end', async () => {
+    render(App);
+    await click('1 min');
+    await startTurn();
+    wait(30_000);
+    expect(document.querySelector('.clock')?.classList.contains('warn')).toBe(false);
+    wait(22_000);
+    expect(document.querySelector('.clock')?.classList.contains('warn')).toBe(true);
+  });
+});

@@ -71,9 +71,9 @@
     {#if confirming}
       <p>Iniziare con un nuovo custode?</p>
       <button class="btn primary" onclick={reset}>Sì, nuovo custode</button>
-      <button class="btn" onclick={() => (confirming = false)}>Annulla</button>
+      <button class="btn outline" onclick={() => (confirming = false)}>Annulla</button>
     {:else}
-      <button class="btn" onclick={() => (confirming = true)}>Parola indovinata — nuovo custode</button>
+      <button class="btn primary" onclick={() => (confirming = true)}>Parola indovinata — nuovo custode</button>
     {/if}
   {/if}
   <button class="btn back" onclick={() => (app.screen = 'home')}>Home</button>
@@ -81,17 +81,24 @@
 
 <style>
   form { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
-  label { font-size: 1.3rem; }
-  input { font-size: 1.6rem; padding: 0.8rem; border-radius: 0.75rem; border: 2px solid #404040; background: #0a0a0a; color: inherit; }
+  label { font-size: 1.1rem; color: var(--muted); }
+  input {
+    font-family: var(--font-display); font-size: 1.6rem; padding: 0.8rem; border-radius: 0.75rem; text-transform: uppercase;
+    border: 2px solid var(--accent); background: var(--bg); color: inherit; box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  input:focus { outline: none; box-shadow: 0 0 14px var(--accent); }
   /* Tiles are sized from the board width so a word of ~14 letters stays on one line at 335px. */
   .board { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 1rem 0 1.5rem; }
   .word {
     --tile: clamp(20px, calc((100cqi - (var(--n) - 1) * 4px) / var(--n)), 56px);
     display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%;
   }
-  .tile { width: var(--tile); height: calc(var(--tile) * 1.3); padding: 0; font-size: calc(var(--tile) * 0.6); font-weight: 700; border-radius: calc(var(--tile) * 0.18); border: 2px solid #737373; background: var(--surface); color: inherit; cursor: pointer; }
-  .tile.found { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tile {
+    width: var(--tile); height: calc(var(--tile) * 1.3); padding: 0; font-family: var(--font-display); font-size: calc(var(--tile) * 0.6); font-weight: 700;
+    border-radius: calc(var(--tile) * 0.18); border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); background: transparent; color: inherit; cursor: pointer;
+  }
+  .tile.found { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); color: var(--accent); box-shadow: 0 0 10px var(--accent); }
   .punct { display: inline-flex; align-items: center; font-size: calc(var(--tile) * 0.6); font-weight: 700; }
   .btn + .btn, p + .btn, .board + .btn { margin-top: 0.75rem; }
-  .back { margin-top: 1rem; }
+  .back { margin-top: 1rem; color: var(--muted); }
 </style>

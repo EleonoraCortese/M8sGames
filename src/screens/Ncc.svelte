@@ -3,7 +3,7 @@
   import { app } from '../lib/store.svelte';
   import { NCC_THEMES } from '../data/ncc';
   import { NCC_LETTERS, availablePhrases, drawCategories, drawLetter } from '../lib/ncc';
-  import { pause, remainingMs, resume, startTimer, type TimerState } from '../lib/games/timer';
+  import { isWarning, pause, remainingMs, resume, startTimer, type TimerState } from '../lib/games/timer';
   import { beep, buzz, keepAwake, primeAudio } from '../lib/device';
   import Icon from '../components/Icon.svelte';
   import { onBack } from '../lib/backnav.svelte';
@@ -213,7 +213,7 @@
     </section>
 
     {#if !enough}
-      <p class="warn">Troppo pochi temi per {app.ncc.count} categorie: accendine altri o scegli meno categorie</p>
+      <p class="notice">Troppo pochi temi per {app.ncc.count} categorie: accendine altri o scegli meno categorie</p>
     {/if}
 
     <div class="actions">
@@ -227,7 +227,7 @@
       {#if phase === 'over'}
         <p class="end" role="status">{ending === 'stop' ? 'Stop!' : 'Tempo scaduto'}</p>
       {:else if phase !== 'rolling'}
-        <p class="clock">{clock}</p>
+        <p class="clock" class:warn={phase === 'running' && isWarning(ms, app.ncc.seconds * 1000)}>{clock}</p>
       {/if}
     </div>
 
@@ -250,13 +250,13 @@
       </div>
     {:else if phase === 'running'}
         <div class="pair">
-          <button class="btn" onclick={doPause}><Icon name="pause" /> Pausa</button>
-          <button class="btn primary stop" onclick={stop}><Icon name="hand-stop" /> Stop!</button>
+          <button class="btn outline" onclick={doPause}><Icon name="pause" /> Pausa</button>
+          <button class="btn danger stop" onclick={stop}><Icon name="hand-stop" /> Stop!</button>
         </div>
       {:else if phase === 'paused'}
         <div class="pair">
           <button class="btn primary" onclick={doResume}><Icon name="play" /> Riprendi</button>
-          <button class="btn" onclick={stop}><Icon name="hand-stop" /> Stop!</button>
+          <button class="btn outline stop-off" onclick={stop}><Icon name="hand-stop" /> Stop!</button>
         </div>
       {:else if phase === 'over'}
         <button class="btn primary" onclick={newTurn}><Icon name="refresh" /> Nuovo turno</button>
@@ -267,50 +267,55 @@
 
 <style>
   .ncc { text-align: left; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; gap: 0.75rem; }
-  .back { align-self: flex-start; background: none; border: 0; padding: 0.5rem 0; color: var(--muted); font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .back { align-self: flex-start; background: none; border: 0; padding: 0.5rem 0; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.35rem; }
   h1 { margin: 0; }
-  h2 { margin: 0 0 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-  .seg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem; padding: 0.25rem; background: var(--surface); border-radius: 1rem; }
-  .seg button { border: 0; border-radius: 0.8rem; min-height: 48px; background: none; color: var(--muted); font-size: 0.95rem; font-weight: 600; padding: 0; }
-  .seg button.on { background: var(--accent); color: var(--accent-ink); }
-  .stepper { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; background: var(--surface); border-radius: 1rem; padding: 0.25rem; }
-  .stepper span { text-align: center; font-size: 1.1rem; font-weight: 700; }
-  .stepper button { min-height: 48px; border: 0; border-radius: 0.8rem; background: var(--surface-2); color: #fafafa; font-size: 1.5rem; }
+  h2 { margin: 0 0 0.4rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); }
+  .seg { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 0.4rem; }
+  .seg button {
+    border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 0.8rem; min-height: 48px;
+    background: none; color: var(--accent); font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; padding: 0;
+  }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px var(--accent); }
+  .stepper { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 0.4rem; }
+  .stepper span { text-align: center; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; }
+  .stepper button { min-height: 48px; border: 2px solid var(--accent); border-radius: 0.8rem; background: none; color: var(--accent); font-size: 1.5rem; }
   .stepper button:disabled { opacity: 0.35; }
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .chip { position: relative; }
+  .chip { position: relative; padding: 0; border: 0; background: none; box-shadow: none; }
   .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-  .chip span { display: inline-block; padding: 0.55rem 0.9rem; border-radius: 999px; border: 2px solid var(--surface-2); color: var(--muted); font-weight: 600; font-size: 0.95rem; }
-  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip span { display: inline-block; padding: 0.55rem 0.9rem; border-radius: 0.8rem; border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); font-weight: 700; font-size: 0.95rem; }
+  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px var(--accent); }
   .chip input:focus-visible + span { outline: 2px solid #fafafa; outline-offset: 2px; }
-  .warn { margin: 0; color: #fca5a5; font-size: 0.95rem; }
+  .notice { margin: 0; color: var(--warn); font-size: 0.95rem; }
   .top { display: flex; align-items: center; gap: 1rem; }
   .letter {
-    width: 4.5rem; aspect-ratio: 1; flex: none; display: flex; align-items: center; justify-content: center;
-    border-radius: 1.4rem; background: var(--accent); color: var(--accent-ink); font-size: 3rem; font-weight: 800;
-    transition: transform 0.1s;
+    width: 4.8rem; aspect-ratio: 1; flex: none; display: flex; align-items: center; justify-content: center;
+    border-radius: 1.2rem; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); color: #fafafa;
+    box-shadow: 0 0 14px var(--accent), inset 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
+    font-family: var(--font-display); font-size: 3rem; font-weight: 700; transition: transform 0.1s;
   }
   .letter.rolling { transform: rotate(-8deg) scale(0.94); }
-  .clock { margin: 0; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .end { margin: 0; font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+  .clock { margin: 0; font-size: 2.6rem; font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); text-shadow: 0 0 12px var(--accent); }
+  .end { margin: 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; text-transform: uppercase; color: var(--bad); text-shadow: 0 0 12px var(--bad); }
   .cats { margin: 0; padding: 0; list-style: none; counter-reset: c; display: flex; flex-direction: column; gap: 0.3rem; }
   .cats li {
     counter-increment: c; display: flex; gap: 0.6rem; align-items: baseline;
-    padding: 0.45rem 0.75rem; border-radius: 0.8rem; background: var(--surface); font-size: 1rem; font-weight: 600; line-height: 1.25;
+    padding: 0.45rem 0.75rem; border-radius: 0.8rem; background: var(--surface); border: 1px solid var(--line); font-size: 1rem; font-weight: 600; line-height: 1.25;
   }
-  .cats li::before { content: counter(c); color: var(--accent); font-weight: 800; min-width: 1.2em; }
+  .cats li::before { content: counter(c); color: var(--accent); font-family: var(--font-display); font-weight: 700; min-width: 1.2em; }
   .cats li.classic { border: 2px solid var(--accent); }
   .covered {
     flex: 1; min-height: 12rem; display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 1.1rem; border: 2px dashed var(--surface-2); border-radius: 1.25rem;
+    color: var(--muted); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em; border: 2px dashed var(--line); border-radius: 1.25rem;
   }
   .actions {
     /* Si allarga sopra il margine in basso della pagina: i pulsanti restano sopra la barretta dell'iPhone anche mentre si scorre. */
     position: sticky; bottom: 0; margin-top: auto; margin-bottom: calc(-1rem - env(safe-area-inset-bottom));
     padding: 0.5rem 0 calc(1rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 0.5rem;
-    background: linear-gradient(to bottom, transparent, #0a0a0a 35%);
+    background: linear-gradient(to bottom, transparent, var(--bg) 35%);
   }
   .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem; }
   .actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
   .stop { font-size: 1.3rem; }
+  .stop-off { --accent: var(--bad); }
 </style>
