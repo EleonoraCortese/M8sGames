@@ -49,7 +49,7 @@
 
 <style>
   .mode { margin: -0.5rem 0 0.75rem; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; color: var(--accent); }
-  .who { font-family: var(--font-display); color: var(--accent-soft); font-size: 1.3rem; margin: 0 0 0.5rem; }
+  .who { font-family: var(--font-display); color: var(--accent-soft); font-size: 1.3rem; margin: 0 0 0.5rem; overflow-wrap: anywhere; }
   .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
   .row {
     width: 100%; min-height: 60px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem;

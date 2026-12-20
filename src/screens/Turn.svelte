@@ -3,7 +3,9 @@
   import { app, drawWord, reportWord } from '../lib/store.svelte';
   import { passesLeft, recordOutcome, showsForbidden, skipCurrent, timeUp, turnOutcomes } from '../lib/games/session';
   import { isWarning, pause, remainingMs, resume } from '../lib/games/timer';
-  import { teamColor } from '../lib/games/theme';
+  import { THEMES, teamColor } from '../lib/games/theme';
+  import { MODES } from '../lib/games/modes';
+  import Icon from '../components/Icon.svelte';
   import type { Outcome } from '../lib/types';
   import { fitFontSize } from '../lib/fit';
   import { beep, buzz, keepAwake } from '../lib/device';
@@ -117,6 +119,9 @@
 <main class="turn">
   <header>
     <span class="who" style:color={team}>{name}</span>
+    {#if session.settings.game === 'guess' && session.mode}
+      <span class="mode" aria-label="Modalità del turno"><Icon name={THEMES[session.mode].icon} /> {MODES[session.mode].name}</span>
+    {/if}
     <span class="clock" class:warn aria-label="Tempo rimasto">{clock}</span>
   </header>
   <div class="bar" class:warn><span style:width="{Math.min(100, (ms / totalMs) * 100)}%"></span></div>
@@ -173,9 +178,11 @@
     padding: calc(0.5rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right))
       calc(0.5rem + env(safe-area-inset-bottom)) calc(0.75rem + env(safe-area-inset-left));
   }
-  header { flex: none; display: flex; justify-content: space-between; align-items: center; }
-  .who { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 1rem; text-shadow: 0 0 8px currentColor; }
-  .clock { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.8rem; color: #fafafa; }
+  header { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  /* Un nome lunghissimo va a capo invece di spingere fuori modalità e tempo. */
+  .who { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.1; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 1rem; text-shadow: 0 0 8px currentColor; }
+  .mode { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; color: var(--accent); font-family: var(--font-display); font-size: 0.85rem; text-transform: uppercase; }
+  .clock { flex: none; font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.8rem; color: #fafafa; }
   .bar { flex: none; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; --c: var(--accent); }
   .bar.warn { --c: var(--warn); }
   .bar span { display: block; height: 100%; background: var(--c); box-shadow: 0 0 8px var(--c); }

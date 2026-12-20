@@ -440,3 +440,12 @@ describe('neon cues', () => {
     expect(screen.getByText('Bea').closest('li')?.getAttribute('style')).toContain('#39ff14');
   });
 });
+
+describe('turn header', () => {
+  it('shows the mode of the turn next to who is playing', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    expect(screen.getByLabelText('Modalità del turno').textContent).toMatch(/Mimo/);
+  });
+});
