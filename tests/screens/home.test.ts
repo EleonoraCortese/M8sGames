@@ -49,4 +49,10 @@ describe('Home after Guess the Word', () => {
     await fireEvent.click(screen.getByRole('button', { name: /Paroliere/ }));
     expect(app.screen).toBe('paroliere');
   });
+
+  it('opens Nomi Cose Città from its tile', async () => {
+    render(Home);
+    await fireEvent.click(screen.getByRole('button', { name: /Nomi Cose Città/ }));
+    expect(app.screen).toBe('ncc');
+  });
 });

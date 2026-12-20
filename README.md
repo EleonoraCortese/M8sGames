@@ -10,6 +10,7 @@ Link: https://eleonoracortese.github.io/M8sGames/
 - **Intesa Vincente**: fai indovinare la parola con una sola parola per volta, con pochi passi a disposizione.
 - **1-2-3 Contatto**: un giocatore sceglie una parola segreta e gli altri cercano di scoprirla lettera dopo lettera.
 - **Paroliere**: una griglia di 16 lettere e un timer; ognuno scrive su carta le parole che trova.
+- **Nomi Cose Città**: un dado estrae la lettera e l'app propone le colonne (una classica più frasi a tema, con i temi che si possono escludere); si gioca con il tempo o con "Stop!".
 - **Dado**: uno o due dadi a sei facce.
 
 ## Installazione

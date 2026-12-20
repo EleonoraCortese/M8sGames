@@ -143,9 +143,9 @@
 
 <main class="ncc">
   <button class="back" onclick={() => (app.screen = 'home')}><Icon name="arrow-left" /> Indietro</button>
-  <h1>Nomi Cose Città</h1>
-
   {#if phase === 'ready'}
+    <h1>Nomi Cose Città</h1>
+
     <section>
       <h2>Durata</h2>
       <div class="seg" role="group" aria-label="Durata">
@@ -249,17 +249,17 @@
   .warn { margin: 0; color: #fca5a5; font-size: 0.95rem; }
   .top { display: flex; align-items: center; gap: 1rem; }
   .letter {
-    width: 5.5rem; aspect-ratio: 1; flex: none; display: flex; align-items: center; justify-content: center;
-    border-radius: 1.4rem; background: var(--accent); color: var(--accent-ink); font-size: 3.6rem; font-weight: 800;
+    width: 4.5rem; aspect-ratio: 1; flex: none; display: flex; align-items: center; justify-content: center;
+    border-radius: 1.4rem; background: var(--accent); color: var(--accent-ink); font-size: 3rem; font-weight: 800;
     transition: transform 0.1s;
   }
   .letter.rolling { transform: rotate(-8deg) scale(0.94); }
   .clock { margin: 0; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
   .end { margin: 0; font-size: 1.8rem; font-weight: 800; color: var(--accent); }
-  .cats { margin: 0; padding: 0; list-style: none; counter-reset: c; display: flex; flex-direction: column; gap: 0.4rem; }
+  .cats { margin: 0; padding: 0; list-style: none; counter-reset: c; display: flex; flex-direction: column; gap: 0.3rem; }
   .cats li {
     counter-increment: c; display: flex; gap: 0.6rem; align-items: baseline;
-    padding: 0.6rem 0.8rem; border-radius: 0.9rem; background: var(--surface); font-size: 1.05rem; font-weight: 600; line-height: 1.25;
+    padding: 0.45rem 0.75rem; border-radius: 0.8rem; background: var(--surface); font-size: 1rem; font-weight: 600; line-height: 1.25;
   }
   .cats li::before { content: counter(c); color: var(--accent); font-weight: 800; min-width: 1.2em; }
   .cats li.classic { border: 2px solid var(--accent); }
