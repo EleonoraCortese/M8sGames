@@ -193,4 +193,15 @@ describe('Nomi Cose Città', () => {
     expect(device.keepAwake).not.toHaveBeenCalled();
     expect(app.ncc.used).toEqual([]);
   });
+
+  it('Pausa tapped just as time runs out ends the turn instead of pausing', async () => {
+    render(App);
+    await click('1 min');
+    await startTurn();
+    vi.setSystemTime(Date.now() + 61_000); // il tempo è scaduto ma il controllo periodico non è ancora passato
+    await click('Pausa');
+    expect(screen.queryByText('In pausa')).toBeNull();
+    expect(screen.getByText('Tempo scaduto')).toBeTruthy();
+    expect(device.buzz).toHaveBeenCalledTimes(1);
+  });
 });

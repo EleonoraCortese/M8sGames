@@ -92,10 +92,12 @@
 
   function stop() {
     if (tooSoon()) return;
+    check();
     finish('stop');
   }
 
   function doPause() {
+    check(); // se il tempo è appena scaduto, il turno finisce invece di andare in pausa
     if (phase !== 'running' || !timer || tooSoon()) return;
     timer = pause(timer, Date.now());
     go('paused');
