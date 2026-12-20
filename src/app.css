@@ -1,21 +1,32 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: #0a0a0a;
+  background: #05050a;
   color: #fafafa;
   font-size: 20px;
-  --accent: #fafafa;
-  --accent-ink: #0a0a0a;
-  --accent-soft: #fafafa;
-  --surface: #171717;
-  --surface-2: #262626;
-  --muted: #a3a3a3;
+  --bg: #05050a;
+  --surface: #0e0e16;
+  --surface-2: #1a1a24;
+  --line: #26263a;
+  --muted: #9a9aae;
+  --good: #39ff14;
+  --good-ink: #0b3d00;
+  --bad: #ff3b3b;
+  --bad-ink: #3d0000;
+  --warn: #ffe600;
+  --warn-ink: #3d3700;
+  --cyan: #00e5ff;
+  --font-display: 'Chakra Petch', ui-monospace, monospace;
+  /* Colore del gioco: ogni schermata lo cambia con themeStyle(). */
+  --accent: #00e5ff;
+  --accent-ink: #00323a;
+  --accent-soft: #00e5ff;
 }
 * { box-sizing: border-box; }
 /* Telefono: niente zoom col doppio tocco, niente lampo sui tocchi, niente rimbalzo o ricarica trascinando oltre il bordo. */
 html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 /* Tenere premuto non seleziona il testo e non apre il menu Copia/Cerca, tranne dove si scrive. */
-body { margin: 0; min-height: 100vh; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body { margin: 0; min-height: 100vh; background: var(--bg); overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
 main {
   padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
@@ -23,7 +34,7 @@ main {
   text-align: center;
 }
 
-h1 { margin: 0.5rem 0 1rem; font-size: 1.8rem; font-weight: 700; letter-spacing: -0.02em; }
+h1 { margin: 0.5rem 0 1rem; font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--accent); text-shadow: 0 0 10px var(--accent); }
 h2 { margin: 1.25rem 0 0.5rem; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 .btn {
@@ -31,7 +42,13 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   border: 0; border-radius: 1.1rem; background: var(--surface-2); font-size: 1.1rem; font-weight: 600;
   display: flex; align-items: center; justify-content: center; gap: 0.5rem;
 }
-.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary, .btn.good, .btn.danger {
+  font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 14px var(--accent); }
+.btn.good { background: var(--good); color: var(--good-ink); box-shadow: 0 0 14px var(--good); }
+.btn.outline { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+.btn:disabled { box-shadow: none; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .card {
   display: block; width: 100%; text-align: left; padding: 1rem 1.25rem; margin-bottom: 0.75rem;
@@ -42,5 +59,19 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .error { color: #fca5a5; margin: 0.75rem 0; text-align: center; }
 
 input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
-.btn.danger { background: #b91c1c; color: #fff; }
+.btn.danger { background: var(--bad); color: var(--bad-ink); box-shadow: 0 0 12px var(--bad); }
+
+/* Bagliore neon: solo su titoli, pulsante principale, timer, cornici di gioco, scelte accese e tessere. */
+.glow { box-shadow: 0 0 12px var(--accent), inset 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+.glow-text { text-shadow: 0 0 10px currentColor; }
+.display { font-family: var(--font-display); font-weight: 700; }
+/* Tempo quasi finito. */
+.warn { color: var(--warn) !important; text-shadow: 0 0 12px var(--warn); }
+/* Scelte a interruttore: contorno quando spente, piene e luminose quando accese. */
+.chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.85rem; border-radius: 0.8rem;
+  border: 2px solid var(--accent); color: var(--accent); background: transparent; font-weight: 700;
+}
+.chip.on, .chip:has(input:checked) { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px var(--accent); }
+.back { color: var(--muted); }
 .ask { margin: 0; text-align: center; font-weight: 700; font-size: 1.1rem; }

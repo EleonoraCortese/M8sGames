@@ -22,3 +22,8 @@ export function resume(t: TimerState, now: number): TimerState {
   if (t.pausedRemainingMs === null) return t;
   return { endAt: now + t.pausedRemainingMs, pausedRemainingMs: null };
 }
+
+/** Tempo quasi finito: mancano 10 secondi o il 15% della durata, dei due il più piccolo. */
+export function isWarning(ms: number, totalMs: number): boolean {
+  return ms > 0 && ms <= Math.min(10_000, totalMs * 0.15);
+}

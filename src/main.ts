@@ -1,4 +1,5 @@
 import { mount } from 'svelte';
+import '@fontsource/chakra-petch/latin-700.css';
 import './app.css';
 import App from './App.svelte';
 
