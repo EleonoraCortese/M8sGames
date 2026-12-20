@@ -399,3 +399,44 @@ describe('Guess the Word: mode die at the start of each turn', () => {
     expect(screen.getByRole('button', { name: 'Riprendi' })).toBeTruthy();
   });
 });
+
+describe('neon cues', () => {
+  it('handoff tells the others not to look', () => {
+    start('mimo');
+    render(App);
+    expect(screen.getByText('Gli altri non guardano lo schermo')).toBeTruthy();
+  });
+
+  it('turn clock turns yellow near the end', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    vi.advanceTimersByTime(20_000);
+    flushSync();
+    expect(screen.getByLabelText('Tempo rimasto').classList.contains('warn')).toBe(false);
+    vi.advanceTimersByTime(6_000);
+    flushSync();
+    expect(screen.getByLabelText('Tempo rimasto').classList.contains('warn')).toBe(true);
+  });
+
+  it('standings says the target when playing to a score', () => {
+    start('mimo');
+    app.session = { ...app.session!, phase: 'standings' };
+    render(App);
+    expect(screen.getByText('Si vince a 15 punti')).toBeTruthy();
+  });
+
+  it('standings does not mention a target when playing rounds', () => {
+    start('mimo', { end: { type: 'rounds', value: 3 } });
+    app.session = { ...app.session!, phase: 'standings' };
+    render(App);
+    expect(screen.queryByText(/Si vince a/)).toBeNull();
+  });
+
+  it('standings colours each team by its position', () => {
+    start('mimo');
+    app.session = { ...app.session!, phase: 'standings' };
+    render(App);
+    expect(screen.getByText('Bea').closest('li')?.getAttribute('style')).toContain('#39ff14');
+  });
+});

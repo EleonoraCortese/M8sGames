@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import { app, drawWord, reportWord } from '../lib/store.svelte';
   import { passesLeft, recordOutcome, showsForbidden, skipCurrent, timeUp, turnOutcomes } from '../lib/games/session';
-  import { pause, remainingMs, resume } from '../lib/games/timer';
+  import { isWarning, pause, remainingMs, resume } from '../lib/games/timer';
+  import { teamColor } from '../lib/games/theme';
   import type { Outcome } from '../lib/types';
   import { fitFontSize } from '../lib/fit';
   import { beep, buzz, keepAwake } from '../lib/device';
@@ -11,6 +12,7 @@
 
   const session = $derived(app.session!);
   const name = $derived(session.settings.participants[session.turnIndex % session.settings.participants.length]);
+  const team = $derived(teamColor(session.turnIndex % session.settings.participants.length));
   const paused = $derived(session.timer?.pausedRemainingMs != null);
   const left = $derived(passesLeft(session));
 
@@ -21,7 +23,8 @@
   let lockedUntil = 0; // double-tap guard: answers ignored until this time
 
   const wordText = $derived(session.current ? session.current.w + (session.current.d === 3 ? ' ★' : '') : '');
-  const wordSize = $derived(fitFontSize(wordText, 3.2, Math.max(0, areaWidth - 40))); // 40px = padding della carta
+  // 40px = padding della cornice; il carattere neon è più largo di quello di sistema.
+  const wordSize = $derived(fitFontSize(wordText, 3.2, Math.max(0, areaWidth - 40), { charEm: 0.72 }));
   const forbidden = $derived(showsForbidden(session) ? (session.current?.t ?? []) : []);
 
   const ms = $derived(session.timer ? remainingMs(session.timer, now) : 0);
@@ -30,6 +33,8 @@
     const m = Math.floor(total / 60);
     return `${m}:${String(total % 60).padStart(2, '0')}`;
   });
+  const totalMs = $derived(session.settings.seconds * 1000);
+  const warn = $derived(!paused && isWarning(ms, totalMs));
 
   function check() {
     now = Date.now();
@@ -111,9 +116,10 @@
 
 <main class="turn">
   <header>
-    <span class="who">{name}</span>
-    <span class="clock" aria-label="Tempo rimasto">{clock}</span>
+    <span class="who" style:color={team}>{name}</span>
+    <span class="clock" class:warn aria-label="Tempo rimasto">{clock}</span>
   </header>
+  <div class="bar" class:warn><span style:width="{Math.min(100, (ms / totalMs) * 100)}%"></span></div>
 
   <section class="word-area" bind:clientWidth={areaWidth}>
     {#if paused}
@@ -139,7 +145,7 @@
       <div class="main-buttons">
         {#each turnOutcomes(session) as o (o)}
           <button
-            class="btn big {o}"
+            class="btn big {o}" class:good={o === 'correct'} class:outline={o === 'pass'} class:danger={o === 'taboo'}
             disabled={o === 'pass' && left === 0}
             onclick={() => answer(o)}>{label(o)}</button>
         {/each}
@@ -167,21 +173,29 @@
     padding: calc(0.5rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right))
       calc(0.5rem + env(safe-area-inset-bottom)) calc(0.75rem + env(safe-area-inset-left));
   }
-  header { flex: none; display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; color: var(--muted); }
-  .clock { font-variant-numeric: tabular-nums; font-size: 1.2rem; color: #e5e5e5; }
-  .word-area { flex: 1 1 0; min-height: 0; overflow: hidden; background: var(--accent); color: var(--accent-ink); border-radius: 1.6rem; padding: 1rem; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0.6rem; }
+  header { flex: none; display: flex; justify-content: space-between; align-items: center; }
+  .who { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 1rem; text-shadow: 0 0 8px currentColor; }
+  .clock { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.8rem; color: #fafafa; }
+  .bar { flex: none; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; --c: var(--accent); }
+  .bar.warn { --c: var(--warn); }
+  .bar span { display: block; height: 100%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  .word-area {
+    flex: 1 1 0; min-height: 0; overflow: hidden; color: #fafafa; border-radius: 1.6rem; padding: 1rem;
+    border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+    box-shadow: 0 0 14px var(--accent), inset 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+    display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0.6rem;
+  }
   /* Size comes from fitFontSize: words shrink instead of breaking; break inside a word only as a last resort. */
-  .word { font-weight: 800; line-height: 1.1; margin: 0; overflow-wrap: break-word; word-break: normal; hyphens: none; }
-  .paused { font-size: 2.5rem; margin: 0; opacity: 0.6; }
-  .forbidden { list-style: none; margin: 0; padding: 0; font-size: 1.4rem; line-height: 1.2; color: inherit; font-weight: 600; opacity: 0.8; text-decoration: line-through; text-decoration-thickness: 2px; display: grid; grid-template-columns: 1fr; gap: 0.15rem 0.75rem; }
+  .word { font-family: var(--font-display); font-weight: 700; line-height: 1.1; margin: 0; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+  .paused { font-family: var(--font-display); font-size: 2.2rem; margin: 0; color: var(--muted); text-transform: uppercase; }
+  .forbidden { list-style: none; margin: 0; padding: 0; font-size: 1.4rem; line-height: 1.2; color: var(--muted); font-weight: 600; text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; display: grid; grid-template-columns: 1fr; gap: 0.15rem 0.75rem; }
   .forbidden.two { grid-template-columns: 1fr 1fr; font-size: 1.05rem; }
   .actions { flex: none; display: flex; flex-direction: column; gap: 0.5rem; }
   .main-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
-  .big { min-height: 68px; font-size: 1.4rem; padding: 0.4rem 1rem; }
-  .big.correct { background: #fafafa; color: #0a0a0a; }
-  .big.pass { background: var(--surface-2); }
-  .big.taboo { background: #ef4444; color: #fff; }
+  .big { min-height: 68px; font-size: 1.3rem; padding: 0.4rem 1rem; }
+  .big.correct { order: 3; min-height: 84px; font-size: 1.5rem; }
+  .big.pass { --accent: var(--bad); font-family: var(--font-display); text-transform: uppercase; }
   .small-row { display: flex; gap: 0.5rem; align-items: center; justify-content: center; }
   .small-row span { font-size: 0.8rem; color: #d4d4d4; }
-  .btn.small { flex: 1; min-height: 52px; font-size: 0.8rem; line-height: 1.15; padding: 0.3rem 0.5rem; }
+  .btn.small { flex: 1; min-height: 52px; font-size: 0.8rem; line-height: 1.15; padding: 0.3rem 0.5rem; color: var(--muted); }
 </style>

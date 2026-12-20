@@ -18,12 +18,14 @@
   import pause from '@tabler/icons/outline/player-pause.svg?raw';
   import abc from '@tabler/icons/outline/abc.svg?raw';
   import refresh from '@tabler/icons/outline/refresh.svg?raw';
+  import phoneShare from '@tabler/icons/outline/device-mobile-share.svg?raw';
+  import crown from '@tabler/icons/outline/crown.svg?raw';
 
   const ICONS = {
     'hand-stop': handStop, pencil, 'message-off': messageOff, users,
     cards, 'question-mark': questionMark, 'letter-case': letterCase,
     'arrow-left': arrowLeft, 'arrow-right': arrowRight, settings, package: pkg, play, trophy, dice,
-    'grid-4x4': grid, pause, refresh, abc,
+    'grid-4x4': grid, pause, refresh, abc, 'device-mobile-share': phoneShare, crown,
   } as const;
   export type IconName = keyof typeof ICONS;
 

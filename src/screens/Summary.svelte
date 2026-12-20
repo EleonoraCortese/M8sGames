@@ -42,22 +42,28 @@
       <li class="empty">Nessuna parola in questo turno</li>
     {/each}
   </ul>
-  <p class="total">{fmt(points)}</p>
+  <p class="total" class:neg={points < 0}>{fmt(points)}</p>
   <button class="btn primary" onclick={() => (app.session = confirmSummary(app.session!))}>Conferma</button>
   <ExitGame />
 </main>
 
 <style>
-  .mode { margin: -0.5rem 0 0.75rem; font-weight: 700; color: var(--accent); }
-  .who { color: var(--accent-soft); font-size: 1.4rem; margin: 0 0 0.5rem; }
-  .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-  .row { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.75rem; background: var(--surface); font-size: 1.2rem; text-align: left; }
-  .row.correct .o { color: #86efac; }
-  .row.taboo .o { color: #fca5a5; }
+  .mode { margin: -0.5rem 0 0.75rem; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; color: var(--accent); }
+  .who { font-family: var(--font-display); color: var(--accent-soft); font-size: 1.3rem; margin: 0 0 0.5rem; }
+  .list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .row {
+    width: 100%; min-height: 60px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.5rem 1rem;
+    border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 0; background: var(--surface); font-size: 1.15rem; text-align: left;
+  }
+  .row.correct { border-left-color: var(--good); }
+  .row.taboo { border-left-color: var(--bad); }
+  .row.correct .o { color: var(--good); }
+  .row.taboo .o { color: var(--bad); }
   .row.pass .o { color: var(--muted); }
   .w { font-weight: 700; overflow-wrap: break-word; word-break: normal; hyphens: none; }
-  .o { font-size: 0.9rem; }
-  .late { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+  .o { font-size: 0.85rem; font-weight: 700; }
+  .late { font-weight: 600; font-size: 0.8rem; color: var(--warn); }
   .empty { color: var(--muted); }
-  .total { font-size: 2.4rem; font-weight: 800; margin: 0.5rem 0 1rem; }
+  .total { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; margin: 0.5rem 0 1rem; color: var(--good); text-shadow: 0 0 12px var(--good); }
+  .total.neg { color: var(--bad); text-shadow: 0 0 12px var(--bad); }
 </style>

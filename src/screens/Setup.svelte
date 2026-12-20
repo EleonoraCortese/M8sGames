@@ -2,7 +2,7 @@
   import type { Difficulty, Mode, Outcome, WordGame, WordTag } from '../lib/types';
   import { onBack } from '../lib/backnav.svelte';
   import { GAMES } from '../lib/games/registry';
-  import { THEMES, themeStyle } from '../lib/games/theme';
+  import { THEMES, teamColor, themeStyle } from '../lib/games/theme';
   import { MODES, MODE_ORDER } from '../lib/games/modes';
   import Icon from '../components/Icon.svelte';
   import { newSession, validateSetup, type GameSettings } from '../lib/games/session';
@@ -139,6 +139,7 @@
   <h2>{def.mode === 'teams' ? 'Squadre' : 'Giocatori'}</h2>
   {#each participants as _, i (i)}
     <div class="row">
+      <span class="dot" style:background={teamColor(i)} style:box-shadow="0 0 8px {teamColor(i)}"></span>
       <input aria-label="Nome partecipante {i + 1}" bind:value={participants[i]} />
       {#if participants.length > 2}
         <button
@@ -150,7 +151,7 @@
     </div>
   {/each}
   {#if participants.length < 8}
-    <button class="btn" onclick={() => (participants = [...participants, `${label} ${participants.length + 1}`])}>
+    <button class="btn outline add" onclick={() => (participants = [...participants, `${label} ${participants.length + 1}`])}>
       + Aggiungi
     </button>
   {/if}
@@ -221,7 +222,7 @@
   {#if confirmReplace}
     <p class="error">C'è una partita in corso: iniziarne una nuova la cancella</p>
     <button class="btn primary" disabled={message !== null} onclick={start}>Inizia nuova partita</button>
-    <button class="btn cancel" onclick={() => (confirmReplace = false)}>Annulla</button>
+    <button class="btn outline cancel" onclick={() => (confirmReplace = false)}>Annulla</button>
   {:else}
     <button class="btn primary" disabled={message !== null} onclick={start}>Inizia</button>
   {/if}
@@ -229,27 +230,37 @@
 
 <style>
   .setup { text-align: left; }
-  .back { background: none; border: 0; padding: 0.5rem 0; color: var(--muted); font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.35rem; }
-  .hero { background: var(--accent); color: var(--accent-ink); border-radius: 1.4rem; padding: 1.1rem 1.1rem 1rem; margin: 0.25rem 0 0.5rem; }
-  .hero h1 { margin: 0.4rem 0 0.25rem; font-size: 1.9rem; line-height: 1.05; }
-  .hero p { margin: 0; font-size: 0.85rem; line-height: 1.35; opacity: 0.85; }
-  .row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .back { background: none; border: 0; padding: 0.5rem 0; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .hero {
+    border: 2px solid var(--accent); border-radius: 1.4rem; padding: 1.1rem 1.1rem 1rem; margin: 0.25rem 0 0.5rem;
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+    box-shadow: 0 0 12px var(--accent), inset 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .hero :global(.icon) { color: var(--accent); }
+  .hero h1 { margin: 0.4rem 0 0.25rem; font-size: 1.8rem; line-height: 1.05; }
+  .hero p { margin: 0; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: none; }
   input:not([type='checkbox']):not([type='range']), select {
     flex: 1; min-height: 48px; padding: 0 0.75rem; font: inherit; color: inherit;
-    background: var(--surface); border: 1px solid #404040; border-radius: 0.75rem; min-width: 0;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem; min-width: 0;
   }
+  input:not([type='checkbox']):not([type='range']):focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
   input[type='range'] { width: 100%; }
-  .small { min-width: 48px; border: 0; border-radius: 0.75rem; background: var(--surface-2); }
+  .small { min-width: 48px; min-height: 48px; border: 1px solid var(--line); border-radius: 0.75rem; background: transparent; color: var(--muted); }
+  .add { min-height: 52px; font-size: 1rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .chip { position: relative; }
+  .chip { position: relative; padding: 0; border: 0; background: none; box-shadow: none; }
   .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
   .chip span {
-    display: flex; align-items: center; gap: 0.4rem; padding: 0.7rem 1rem; border-radius: 999px; background: var(--surface);
-    border: 2px solid #404040;
+    display: flex; align-items: center; gap: 0.4rem; padding: 0.65rem 1rem; border-radius: 0.8rem; background: transparent;
+    border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); font-weight: 700;
   }
-  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px var(--accent); }
+  .chip input:focus-visible + span { outline: 2px solid #fafafa; outline-offset: 2px; }
   .field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.5rem 0; }
   .field input { max-width: 6rem; }
   .cancel { margin-top: 0.75rem; }
-  summary { min-height: 48px; display: flex; align-items: center; font-size: 1.1rem; }
+  summary { min-height: 48px; display: flex; align-items: center; font-size: 1rem; color: var(--muted); }
+  .btn.primary { margin-top: 1rem; }
 </style>

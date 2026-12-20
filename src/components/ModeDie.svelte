@@ -72,11 +72,11 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
     border: 0; padding: 0.5rem; font-size: 1.1rem; font-weight: 700;
   }
-  .idle { background: #fafafa; color: #0a0a0a; transition: transform 0.1s; }
+  .idle, .choice { background: transparent; color: #fafafa; border: 2px solid var(--cyan); box-shadow: 0 0 14px var(--cyan), inset 0 0 12px color-mix(in srgb, var(--cyan) 30%, transparent); font-family: var(--font-display); text-transform: uppercase; }
+  .idle { transition: transform 0.1s; }
   .idle.rolling { transform: rotate(-8deg) scale(0.95); }
-  .hint { font-size: 0.95rem; font-weight: 600; color: #525252; }
-  .choice { background: #fafafa; color: #0a0a0a; }
-  .result { background: var(--accent); color: var(--accent-ink); }
+  .hint { font-family: system-ui, sans-serif; text-transform: none; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  .result { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 16px var(--accent); font-family: var(--font-display); text-transform: uppercase; }
   .label { font-size: 1.15rem; }
   .options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
   .option {
