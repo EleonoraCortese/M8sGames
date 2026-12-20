@@ -49,9 +49,12 @@
       exiting = false;
       return;
     }
+    pauseNow();
+    exiting = true;
+  }
+  function pauseNow() {
     if (!paused) togglePause();
     confirming = false;
-    exiting = true;
   }
 
   onMount(() => {
@@ -149,7 +152,7 @@
         {:else}
           <button class="btn small" onclick={() => (confirming = true)}>Segnala parola</button>
           <button class="btn small" onclick={togglePause}>Pausa</button>
-          <ExitGame small bind:open={exiting} back={false} />
+          <ExitGame small bind:open={exiting} back={false} onopen={pauseNow} />
         {/if}
       </div>
     {/if}

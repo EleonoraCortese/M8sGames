@@ -3,7 +3,13 @@
   import { onBack } from '../../lib/backnav.svelte';
 
   // back=false: la schermata che ci contiene gestisce da sé l'"indietro" del telefono.
-  let { small = false, open = $bindable(false), back = true }: { small?: boolean; open?: boolean; back?: boolean } = $props();
+  // onopen: chiamata quando la scelta si apre dal pulsante (Turn ferma il tempo).
+  let {
+    small = false,
+    open = $bindable(false),
+    back = true,
+    onopen,
+  }: { small?: boolean; open?: boolean; back?: boolean; onopen?: () => void } = $props();
 
   // "Indietro" del telefono: apre (o chiude) la scelta, come il pulsante.
   $effect(() => {
@@ -28,7 +34,10 @@
     <button class="btn" onclick={() => (open = false)}>Annulla</button>
   </div>
 {:else}
-  <button class="btn" class:small class:exit={!small} onclick={() => (open = true)}>Esci dalla partita</button>
+  <button class="btn" class:small class:exit={!small} onclick={() => {
+      onopen?.();
+      open = true;
+    }}>Esci dalla partita</button>
 {/if}
 
 <style>

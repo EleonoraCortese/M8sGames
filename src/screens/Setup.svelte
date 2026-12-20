@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Difficulty, Mode, Outcome, WordGame, WordTag } from '../lib/types';
+  import { onBack } from '../lib/backnav.svelte';
   import { GAMES } from '../lib/games/registry';
   import { THEMES, themeStyle } from '../lib/games/theme';
   import { MODES, MODE_ORDER } from '../lib/games/modes';
@@ -90,6 +91,10 @@
   }
 
   let confirmReplace = $state(false);
+  // "Indietro" del telefono con la domanda aperta: chiude la domanda.
+  $effect(() => {
+    if (confirmReplace) return onBack(() => (confirmReplace = false));
+  });
   const unfinished = $derived(app.session !== null && app.session.phase !== 'finished');
 
   function start() {

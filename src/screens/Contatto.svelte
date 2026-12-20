@@ -1,9 +1,14 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
   import { setWord, toggle, isLetter } from '../lib/games/contatto';
+  import { onBack } from '../lib/backnav.svelte';
 
   let draft = $state('');
   let confirming = $state(false);
+  // "Indietro" del telefono con la domanda aperta: chiude la domanda.
+  $effect(() => {
+    if (confirming) return onBack(() => (confirming = false));
+  });
   const words = $derived.by(() => {
     const out: { ch: string; i: number }[][] = [];
     let cur: { ch: string; i: number }[] = [];

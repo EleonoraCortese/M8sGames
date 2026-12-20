@@ -89,4 +89,26 @@ describe('back navigation', () => {
     flushSync();
     expect(hb).toHaveBeenCalledTimes(1);
   });
+
+  it('a screen opened right after an on-screen Home is not bounced back', () => {
+    app.screen = 'packs';
+    flushSync();
+    vi.spyOn(history, 'back').mockImplementation(() => {});
+    app.screen = 'home';
+    flushSync();
+    app.screen = 'paroliere'; // tocco rapido: la voce in più non è ancora stata tolta
+    flushSync();
+    const push = vi.spyOn(history, 'pushState');
+    back(); // arriva il "back" chiesto da noi
+    expect(app.screen).toBe('paroliere');
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it('landing on the extra entry while on Home (browser Forward) removes it', () => {
+    history.pushState({ m8s: true }, '');
+    const hb = vi.spyOn(history, 'back').mockImplementation(() => {});
+    back();
+    expect(hb).toHaveBeenCalledTimes(1);
+    expect(app.screen).toBe('home');
+  });
 });

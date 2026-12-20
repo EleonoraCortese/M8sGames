@@ -8,6 +8,8 @@ type Handler = () => void;
 const handlers: Handler[] = [];
 
 const MARK = { m8s: true };
+// true dopo un history.back() chiesto da noi, finché non arriva il suo popstate.
+let dropping = false;
 const inner = () => (history.state as { m8s?: boolean } | null)?.m8s === true;
 
 /** Una schermata che vuole gestire "indietro" da sé (es. chiedere conferma). Restituisce la funzione per smettere. */
@@ -21,11 +23,28 @@ export function onBack(h: Handler): () => void {
 
 function sync(screen: string) {
   if (screen !== 'home' && !inner()) history.pushState(MARK, '');
-  else if (screen === 'home' && inner()) history.back(); // tornati con un pulsante: togliamo la voce in più
+  else if (screen === 'home' && inner()) {
+    // tornati con un pulsante: togliamo la voce in più
+    dropping = true;
+    history.back();
+  }
 }
 
 function onPop() {
-  if (app.screen === 'home') return; // è la voce in più che abbiamo tolto noi
+  if (dropping) {
+    // è il back chiesto da noi; se nel frattempo è stata aperta un'altra schermata, le ridiamo la sua voce
+    dropping = false;
+    if (app.screen !== 'home') history.pushState(MARK, '');
+    return;
+  }
+  if (app.screen === 'home') {
+    // in Home su una voce in più (es. "Avanti" del browser): la togliamo
+    if (inner()) {
+      dropping = true;
+      history.back();
+    }
+    return;
+  }
   const h = handlers.at(-1);
   if (h) {
     history.pushState(MARK, ''); // restiamo dove siamo
@@ -36,6 +55,7 @@ function onPop() {
 }
 
 export function installBackNav(): () => void {
+  dropping = false;
   window.addEventListener('popstate', onPop);
   const stop = $effect.root(() => {
     $effect(() => sync(app.screen));

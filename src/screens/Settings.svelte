@@ -3,8 +3,13 @@
   import { BASE_WORDS } from '../lib/words/dictionary';
   import { normalizeKey } from '../lib/normalize';
   import pkg from '../../package.json';
+  import { onBack } from '../lib/backnav.svelte';
 
   let confirmingReset = $state(false);
+  // "Indietro" del telefono con la domanda aperta: chiude la domanda.
+  $effect(() => {
+    if (confirmingReset) return onBack(() => (confirmingReset = false));
+  });
 
   const custom = $derived(
     new Map(app.packs.flatMap((p) => p.entries).map((e) => [normalizeKey(e.w), e.w] as const)),

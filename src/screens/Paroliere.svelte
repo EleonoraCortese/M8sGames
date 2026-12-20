@@ -113,7 +113,9 @@
     if (phase === 'paused') leaving = true;
   }
   function goBack() {
-    if (inGame) askLeave();
+    if (inGame) {
+      if (!leaving) askLeave(); // il pulsante apre soltanto: un doppio tocco non richiude la domanda
+    }
     else app.screen = 'home';
   }
   $effect(() => {

@@ -387,4 +387,15 @@ describe('Guess the Word: mode die at the start of each turn', () => {
     phoneBack();
     expect(screen.queryByRole('button', { name: abandon })).toBeNull();
   });
+
+  it('the small Esci dalla partita button pauses the turn too', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    await click('Esci dalla partita');
+    expect(app.session?.timer?.pausedRemainingMs).not.toBeNull();
+    expect(shownWords()).toEqual([]);
+    await click('Annulla');
+    expect(screen.getByRole('button', { name: 'Riprendi' })).toBeTruthy();
+  });
 });

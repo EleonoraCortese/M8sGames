@@ -2,6 +2,7 @@
   import { app } from '../lib/store.svelte';
   import { parsePackText } from '../lib/words/packs';
   import type { CustomPack, WordTag } from '../lib/types';
+  import { onBack } from '../lib/backnav.svelte';
 
   // Per quali modalità di Guess the Word (o per Intesa Vincente) vale il pacchetto.
   const WORD_GAMES: WordTag[] = ['mimo', 'disegno', 'taboo', 'intesa'];
@@ -13,6 +14,21 @@
   let games = $state<WordTag[]>([]);
   let text = $state('');
   let deleting = $state<string | null>(null);
+
+  // "Indietro" del telefono: chiude l'editor o la domanda aperta, senza lasciare la schermata.
+  // Se nell'editor è cambiato qualcosa, prima chiede (un secondo indietro chiude la domanda).
+  let discarding = $state(false);
+  let snapshot = '';
+  const current = () => JSON.stringify({ name, games, text });
+  $effect(() => {
+    if (editing)
+      return onBack(() => {
+        if (discarding) discarding = false;
+        else if (current() !== snapshot) discarding = true;
+        else editing = false;
+      });
+    if (deleting) return onBack(() => (deleting = null));
+  });
 
   const parsed = $derived(parsePackText(text));
   const noForbidden = $derived(parsed.filter((e) => !e.t).length);
@@ -44,6 +60,8 @@
     name = '';
     games = [];
     text = '';
+    snapshot = current();
+    discarding = false;
     editing = true;
   }
 
@@ -52,6 +70,8 @@
     name = p.name;
     games = [...p.games];
     text = p.entries.map((e) => (e.t?.length ? `${e.w}: ${e.t.join(', ')}` : e.w)).join('\n');
+    snapshot = current();
+    discarding = false;
     editing = true;
   }
 
@@ -104,8 +124,14 @@
     {#if tabooWarning}<p class="warn">{tabooWarning}</p>{/if}
     {#if reason}<p class="hint">{reason}</p>{/if}
 
-    <button class="btn primary" disabled={!!reason} onclick={save}>Salva</button>
-    <button class="btn" onclick={() => (editing = false)}>Annulla</button>
+    {#if discarding}
+      <p class="ask">Uscire senza salvare?</p>
+      <button class="btn danger" onclick={() => ((discarding = false), (editing = false))}>Esci senza salvare</button>
+      <button class="btn" onclick={() => (discarding = false)}>Continua a modificare</button>
+    {:else}
+      <button class="btn primary" disabled={!!reason} onclick={save}>Salva</button>
+      <button class="btn" onclick={() => (editing = false)}>Annulla</button>
+    {/if}
   {:else}
     <h1>Pacchetti</h1>
     {#if app.packs.length === 0}

@@ -188,9 +188,18 @@ describe('Paroliere', () => {
     expect(app.screen).toBe('paroliere');
     await click('Esci');
     expect(app.screen).toBe('home');
+    await vi.runAllTimersAsync(); // il browser completa il "back" chiesto dall'app
     app.screen = 'paroliere';
     flushSync();
     phoneBack();
     expect(app.screen).toBe('home');
+  });
+
+  it('a double tap on Indietro keeps the question open', async () => {
+    render(App);
+    await click('Via');
+    await click('Indietro');
+    await click('Indietro');
+    expect(screen.getByText('Abbandonare la partita?')).toBeTruthy();
   });
 });
