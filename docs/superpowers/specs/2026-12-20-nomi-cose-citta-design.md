@@ -65,7 +65,7 @@ Ognuno scrive su carta o sul proprio telefono. Il telefono dell'app resta fermo 
   - compaiono le categorie numerate, la classica prima e poi le altre;
   - parte il tempo.
 - La lettera e le categorie restano a schermo per tutto il turno.
-- Sotto c'è un grande pulsante "Stop!".
+- Sotto c'è un grande pulsante "Stop!" e accanto un pulsante "Pausa" (richiesto dall'utente). La pausa ferma il tempo e copre lettera e categorie finché non si preme "Riprendi", così nessuno scrive a tempo fermo.
 - Lo schermo resta acceso finché il tempo corre.
 
 ### Fine del turno
@@ -104,7 +104,6 @@ Ognuno scrive su carta o sul proprio telefono. Il telefono dell'app resta fermo 
 ## Scelte lasciate a chi costruisce
 
 Sono decisioni prese da me, non dall'utente:
-- Nessun pulsante Pausa: c'è già Stop, e il turno è breve.
 - "Nuovo turno" passa dalla schermata "pronto" invece di partire subito, così si ha il tempo di preparare i fogli.
 - La disposizione precisa del contatore e dei pulsanti dei temi.
 - La "serata" delle lettere coincide con il giro completo: le lettere uscite si azzerano solo dopo che sono uscite tutte e 19.

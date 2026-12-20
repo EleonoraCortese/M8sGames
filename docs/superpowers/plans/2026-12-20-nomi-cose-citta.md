@@ -96,9 +96,9 @@ export function drawCategories(count: number, off: string[], rng?: () => number)
 - Test in `tests/screens/ncc.test.ts`, con `device` simulato come in `paroliere.test.ts`.
 
 **Interfacce:**
-- Fasi: `ready`, `rolling`, `running`, `over`.
+- Fasi: `ready`, `rolling`, `running`, `paused`, `over`. In `paused` lettera e categorie sono coperte (testo `In pausa`), con i pulsanti `Riprendi` e `Stop!`.
 - Nomi accessibili usati dai test:
-  - pulsanti: `1 min`…`5 min` (con `aria-pressed`), `Meno categorie`, `Più categorie`, `Via`, `Stop!`, `Nuovo turno`, `Indietro`;
+  - pulsanti: `1 min`…`5 min` (con `aria-pressed`), `Meno categorie`, `Più categorie`, `Via`, `Pausa`, `Riprendi`, `Stop!`, `Nuovo turno`, `Indietro`;
   - interruttori dei temi: un `checkbox` per tema, con etichetta uguale al nome del tema;
   - il numero di categorie è visibile come testo, per esempio `6 categorie`;
   - la lettera ha `aria-label="Lettera"`;
@@ -111,6 +111,7 @@ export function drawCategories(count: number, off: string[], rng?: () => number)
   - Premendo "Via" e attendendo 600 ms compaiono una lettera tra quelle ammesse, 6 voci di cui la prima classica, e il tempo `2:00`.
   - Allo scadere del tempo compare `Tempo scaduto`, e `buzz` e `beep` vengono chiamati una sola volta.
   - Con `Stop!` compare la scritta `Stop!` e l'allarme suona una volta. Se poi scade il tempo, l'allarme non suona di nuovo.
+  - Con `Pausa` compare `In pausa` e lettera e categorie spariscono. Il tempo resta fermo e con `Riprendi` riparte da dove era.
   - Un doppio tocco su "Via" e poi su "Stop!" subito dopo non chiude il turno.
   - `Più categorie` aumenta fino a 10 e poi si disattiva. `Meno categorie` diminuisce fino a 3 e poi si disattiva.
   - Spegnendo tutti i temi tranne "Musica" (6 frasi) con 10 categorie compaiono il messaggio e "Via" disattivato. Con `count` 7 "Via" torna attivo.
