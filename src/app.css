@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   border: 0; border-radius: 1.1rem; background: var(--surface-2); font-size: 1.1rem; font-weight: 600;
   display: flex; align-items: center; justify-content: center; gap: 0.5rem;
 }
-.btn.primary, .btn.good, .btn.danger {
+.btn.primary, .btn.good, .btn.danger, .btn.outline {
   font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em;
 }
 .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 14px var(--accent); }

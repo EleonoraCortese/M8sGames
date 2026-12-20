@@ -275,7 +275,7 @@
     border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 0.8rem; min-height: 48px;
     background: none; color: var(--accent); font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; padding: 0;
   }
-  .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px var(--accent); }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 60%, transparent); }
   .stepper { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 0.4rem; }
   .stepper span { text-align: center; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; }
   .stepper button { min-height: 48px; border: 2px solid var(--accent); border-radius: 0.8rem; background: none; color: var(--accent); font-size: 1.5rem; }
@@ -283,8 +283,8 @@
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .chip { position: relative; padding: 0; border: 0; background: none; box-shadow: none; }
   .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-  .chip span { display: inline-block; padding: 0.55rem 0.9rem; border-radius: 0.8rem; border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); font-weight: 700; font-size: 0.95rem; }
-  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px var(--accent); }
+  .chip span { display: inline-block; padding: 0.55rem 0.9rem; border-radius: 0.8rem; border: 2px solid var(--line); color: var(--muted); font-weight: 700; font-size: 0.95rem; }
+  .chip input:checked + span { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); border-color: var(--accent); color: #fafafa; box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 60%, transparent); }
   .chip input:focus-visible + span { outline: 2px solid #fafafa; outline-offset: 2px; }
   .notice { margin: 0; color: var(--warn); font-size: 0.95rem; }
   .top { display: flex; align-items: center; gap: 1rem; }

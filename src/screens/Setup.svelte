@@ -254,9 +254,11 @@
   .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
   .chip span {
     display: flex; align-items: center; gap: 0.4rem; padding: 0.65rem 1rem; border-radius: 0.8rem; background: transparent;
-    border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); font-weight: 700;
+    border: 2px solid var(--line); color: var(--muted); font-weight: 700;
   }
-  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px var(--accent); }
+  /* Accesi: tinti e contornati nel colore del gioco; solo le modalità si riempiono del tutto. */
+  .chip input:checked + span { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); border-color: var(--accent); color: #fafafa; box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .chip.mode input:checked + span { background: var(--accent); color: var(--accent-ink); }
   .chip input:focus-visible + span { outline: 2px solid #fafafa; outline-offset: 2px; }
   .field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.5rem 0; }
   .field input { max-width: 6rem; }

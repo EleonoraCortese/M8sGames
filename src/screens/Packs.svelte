@@ -121,16 +121,16 @@
     </p>
     <textarea id="pack-words" rows="10" spellcheck="false" bind:value={text}></textarea>
     <p class="count">{parsed.length} {parsed.length === 1 ? 'parola' : 'parole'}</p>
-    {#if tabooWarning}<p class="warn">{tabooWarning}</p>{/if}
+    {#if tabooWarning}<p class="notice">{tabooWarning}</p>{/if}
     {#if reason}<p class="hint">{reason}</p>{/if}
 
     {#if discarding}
       <p class="ask">Uscire senza salvare?</p>
       <button class="btn danger" onclick={() => ((discarding = false), (editing = false))}>Esci senza salvare</button>
-      <button class="btn" onclick={() => (discarding = false)}>Continua a modificare</button>
+      <button class="btn outline" onclick={() => (discarding = false)}>Continua a modificare</button>
     {:else}
       <button class="btn primary" disabled={!!reason} onclick={save}>Salva</button>
-      <button class="btn" onclick={() => (editing = false)}>Annulla</button>
+      <button class="btn outline" onclick={() => (editing = false)}>Annulla</button>
     {/if}
   {:else}
     <h1>Pacchetti</h1>
@@ -145,11 +145,11 @@
         </span>
         {#if deleting === p.id}
           <p>Eliminare «{p.name}»?</p>
-          <button class="btn primary" onclick={() => remove(p.id)}>Sì, elimina</button>
-          <button class="btn" onclick={() => (deleting = null)}>Annulla</button>
+          <button class="btn danger" onclick={() => remove(p.id)}>Sì, elimina</button>
+          <button class="btn outline" onclick={() => (deleting = null)}>Annulla</button>
         {:else}
-          <button class="btn" onclick={() => startEdit(p)}>Modifica</button>
-          <button class="btn" onclick={() => (deleting = p.id)}>Elimina</button>
+          <button class="btn outline" onclick={() => startEdit(p)}>Modifica</button>
+          <button class="btn outline" onclick={() => (deleting = p.id)}>Elimina</button>
         {/if}
       </div>
     {/each}
@@ -159,13 +159,17 @@
 </main>
 
 <style>
-  label, .label { font-size: 1.3rem; margin: 0.75rem 0 0.25rem; display: block; }
-  input, textarea { width: 100%; box-sizing: border-box; font-size: 1.2rem; padding: 0.8rem; border-radius: 0.75rem; border: 2px solid #404040; background: #0a0a0a; color: inherit; font-family: inherit; }
+  label, .label { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.9rem 0 0.35rem; display: block; }
+  input, textarea {
+    width: 100%; box-sizing: border-box; font-size: 1.1rem; padding: 0.8rem; border-radius: 0.75rem;
+    border: 1px solid var(--line); background: var(--surface); color: inherit; font-family: inherit;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
   .games { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .chip { min-height: 3rem; }
-  .hint { opacity: 0.75; margin: 0.25rem 0; }
-  .count { font-weight: bold; }
-  .warn { color: #fbbf24; font-weight: bold; }
-  .pack { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; border-radius: 0.75rem; background: var(--surface); }
-  .pack strong { font-size: 1.3rem; }
+  .chip { min-height: 3rem; width: auto; }
+  .hint { color: var(--muted); margin: 0.25rem 0; }
+  .count { font-weight: bold; color: var(--accent); }
+  .notice { color: var(--warn); font-weight: bold; }
+  .pack { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--line); }
+  .pack strong { font-family: var(--font-display); font-size: 1.2rem; text-transform: uppercase; }
 </style>

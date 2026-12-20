@@ -188,7 +188,7 @@
   /* Size comes from fitFontSize: words shrink instead of breaking; break inside a word only as a last resort. */
   .word { font-family: var(--font-display); font-weight: 700; line-height: 1.1; margin: 0; overflow-wrap: break-word; word-break: normal; hyphens: none; }
   .paused { font-family: var(--font-display); font-size: 2.2rem; margin: 0; color: var(--muted); text-transform: uppercase; }
-  .forbidden { list-style: none; margin: 0; padding: 0; font-size: 1.4rem; line-height: 1.2; color: var(--muted); font-weight: 600; text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; display: grid; grid-template-columns: 1fr; gap: 0.15rem 0.75rem; }
+  .forbidden { list-style: none; margin: 0; padding: 0; font-size: 1.4rem; line-height: 1.2; color: #d4d4d8; font-weight: 600; text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; display: grid; grid-template-columns: 1fr; gap: 0.15rem 0.75rem; }
   .forbidden.two { grid-template-columns: 1fr 1fr; font-size: 1.05rem; }
   .actions { flex: none; display: flex; flex-direction: column; gap: 0.5rem; }
   .main-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
