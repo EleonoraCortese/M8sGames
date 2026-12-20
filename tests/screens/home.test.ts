@@ -55,4 +55,17 @@ describe('Home after Guess the Word', () => {
     await fireEvent.click(screen.getByRole('button', { name: /Nomi Cose Città/ }));
     expect(app.screen).toBe('ncc');
   });
+
+  it('explains every game on its tile', () => {
+    render(Home);
+    const lines: [RegExp, RegExp][] = [
+      [/Guess the Word/, /Mimo · Disegno · Taboo.*4\+/],
+      [/Intesa Vincente/, /una parola per volta.*4\+/],
+      [/1-2-3 Contatto/, /parola segreta del custode.*3\+/],
+      [/Paroliere/, /parole nella griglia.*2\+/],
+      [/Nomi Cose Città/, /tante categorie.*2\+/],
+      [/Dado/, /Uno o due dadi/],
+    ];
+    for (const [name, line] of lines) expect(screen.getByRole('button', { name }).textContent).toMatch(line);
+  });
 });
