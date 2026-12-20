@@ -12,7 +12,11 @@
   --muted: #a3a3a3;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; }
+/* Telefono: niente zoom col doppio tocco, niente lampo sui tocchi, niente rimbalzo o ricarica trascinando oltre il bordo. */
+html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+/* Tenere premuto non seleziona il testo e non apre il menu Copia/Cerca, tranne dove si scrive. */
+body { margin: 0; min-height: 100vh; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
 main {
   padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
     calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));

@@ -303,7 +303,9 @@
     color: var(--muted); font-size: 1.1rem; border: 2px dashed var(--surface-2); border-radius: 1.25rem;
   }
   .actions {
-    position: sticky; bottom: 0; margin-top: auto; padding: 0.5rem 0 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;
+    /* Si allarga sopra il margine in basso della pagina: i pulsanti restano sopra la barretta dell'iPhone anche mentre si scorre. */
+    position: sticky; bottom: 0; margin-top: auto; margin-bottom: calc(-1rem - env(safe-area-inset-bottom));
+    padding: 0.5rem 0 calc(1rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 0.5rem;
     background: linear-gradient(to bottom, transparent, #0a0a0a 35%);
   }
   .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem; }
