@@ -6,6 +6,7 @@
   import { pause, remainingMs, resume, startTimer, type TimerState } from '../lib/games/timer';
   import { beep, buzz, keepAwake, primeAudio } from '../lib/device';
   import Icon from '../components/Icon.svelte';
+  import { onBack } from '../lib/backnav.svelte';
 
   type Phase = 'ready' | 'rolling' | 'running' | 'paused' | 'over';
 
@@ -34,6 +35,7 @@
   function go(next: Phase) {
     phase = next;
     lastChange = Date.now();
+    leaving = false;
   }
   const tooSoon = () => Date.now() - lastChange < TAP_GUARD_MS;
 
@@ -121,6 +123,31 @@
     go('ready');
   }
 
+  // Uscire a partita in corso: prima mettiamo in pausa e chiediamo.
+  // Vale per "Indietro" e per l'indietro del telefono (un secondo indietro chiude la domanda).
+  let leaving = $state(false);
+  const inGame = $derived(phase === 'running' || phase === 'paused');
+  function askLeave() {
+    if (leaving) {
+      leaving = false;
+      return;
+    }
+    check(); // se il tempo è appena scaduto, il turno finisce e non c'è niente da chiedere
+    if (phase === 'running' && timer) {
+      timer = pause(timer, Date.now());
+      go('paused');
+      unlock();
+    }
+    if (phase === 'paused') leaving = true;
+  }
+  function goBack() {
+    if (inGame) askLeave();
+    else app.screen = 'home';
+  }
+  $effect(() => {
+    if (inGame) return onBack(askLeave);
+  });
+
   function setMinutes(m: number) {
     app.ncc.seconds = m * 60;
   }
@@ -144,7 +171,7 @@
 </script>
 
 <main class="ncc">
-  <button class="back" onclick={() => (app.screen = 'home')}><Icon name="arrow-left" /> Indietro</button>
+  <button class="back" onclick={goBack}><Icon name="arrow-left" /> Indietro</button>
   {#if phase === 'ready'}
     <h1>Nomi Cose Città</h1>
 
@@ -213,7 +240,13 @@
     {/if}
 
     <div class="actions">
-      {#if phase === 'running'}
+      {#if leaving}
+      <p class="ask">Abbandonare la partita?</p>
+      <div class="pair">
+        <button class="btn danger" onclick={() => (app.screen = 'home')}>Esci</button>
+        <button class="btn" onclick={() => (leaving = false)}>Annulla</button>
+      </div>
+    {:else if phase === 'running'}
         <div class="pair">
           <button class="btn" onclick={doPause}><Icon name="pause" /> Pausa</button>
           <button class="btn primary stop" onclick={stop}><Icon name="hand-stop" /> Stop!</button>

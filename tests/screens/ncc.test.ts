@@ -27,6 +27,11 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 const btn = (name: string | RegExp) => screen.getByRole('button', { name });
+const phoneBack = () => {
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  flushSync();
+};
+
 const click = (name: string | RegExp) => fireEvent.click(btn(name));
 const items = () => screen.queryAllByRole('listitem').map((e) => e.textContent?.trim());
 const letter = () => screen.queryByLabelText('Lettera')?.textContent?.trim();
@@ -177,6 +182,7 @@ describe('Nomi Cose Città', () => {
     render(App);
     await startTurn();
     await click('Indietro');
+    await click('Esci');
     expect(app.screen).toBe('home');
     wait(600_000);
     document.dispatchEvent(new Event('visibilitychange'));
@@ -203,5 +209,28 @@ describe('Nomi Cose Città', () => {
     expect(screen.queryByText('In pausa')).toBeNull();
     expect(screen.getByText('Tempo scaduto')).toBeTruthy();
     expect(device.buzz).toHaveBeenCalledTimes(1);
+  });
+
+  it('phone back during a turn pauses and asks before leaving', async () => {
+    render(App);
+    await startTurn();
+    phoneBack();
+    expect(app.screen).toBe('ncc');
+    expect(screen.getByText('In pausa')).toBeTruthy();
+    expect(screen.getByText('Abbandonare la partita?')).toBeTruthy();
+    phoneBack(); // un secondo indietro chiude la domanda
+    expect(screen.queryByText('Abbandonare la partita?')).toBeNull();
+    expect(app.screen).toBe('ncc');
+    await click('Indietro');
+    await click('Esci');
+    expect(app.screen).toBe('home');
+  });
+
+  it('phone back after the turn ends goes straight Home', async () => {
+    render(App);
+    await startTurn();
+    await click('Stop!');
+    phoneBack();
+    expect(app.screen).toBe('home');
   });
 });

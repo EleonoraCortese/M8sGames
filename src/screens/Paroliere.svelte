@@ -5,6 +5,7 @@
   import { pause, remainingMs, resume, startTimer, type TimerState } from '../lib/games/timer';
   import { beep, buzz, keepAwake, primeAudio } from '../lib/device';
   import Icon from '../components/Icon.svelte';
+  import { onBack } from '../lib/backnav.svelte';
 
   type Phase = 'ready' | 'running' | 'paused' | 'over';
 
@@ -46,6 +47,7 @@
   function go(next: Phase) {
     phase = next;
     lastChange = Date.now();
+    leaving = false;
   }
   const tooSoon = () => Date.now() - lastChange < TAP_GUARD_MS;
 
@@ -93,6 +95,31 @@
     unlock();
   }
 
+  // Uscire a partita in corso: prima mettiamo in pausa e chiediamo.
+  // Vale per "Indietro" e per l'indietro del telefono (un secondo indietro chiude la domanda).
+  let leaving = $state(false);
+  const inGame = $derived(phase === 'running' || phase === 'paused');
+  function askLeave() {
+    if (leaving) {
+      leaving = false;
+      return;
+    }
+    check(); // se il tempo è appena scaduto, il turno finisce e non c'è niente da chiedere
+    if (phase === 'running' && timer) {
+      timer = pause(timer, Date.now());
+      go('paused');
+      unlock();
+    }
+    if (phase === 'paused') leaving = true;
+  }
+  function goBack() {
+    if (inGame) askLeave();
+    else app.screen = 'home';
+  }
+  $effect(() => {
+    if (inGame) return onBack(askLeave);
+  });
+
   function setMinutes(m: number) {
     if (phase !== 'ready') return;
     app.paroliere.seconds = m * 60;
@@ -110,7 +137,7 @@
 </script>
 
 <main class="paroliere">
-  <button class="back" onclick={() => (app.screen = 'home')}><Icon name="arrow-left" /> Indietro</button>
+  <button class="back" onclick={goBack}><Icon name="arrow-left" /> Indietro</button>
   <h1>Paroliere</h1>
 
   {#if phase === 'ready'}
@@ -141,7 +168,13 @@
   {/if}
 
   <div class="actions">
-    {#if phase === 'ready'}
+    {#if leaving}
+      <p class="ask">Abbandonare la partita?</p>
+      <div class="pair">
+        <button class="btn danger" onclick={() => (app.screen = 'home')}>Esci</button>
+        <button class="btn" onclick={() => (leaving = false)}>Annulla</button>
+      </div>
+    {:else if phase === 'ready'}
       <button class="btn primary" onclick={start}><Icon name="play" /> Via</button>
     {:else if phase === 'running'}
       <button class="btn" onclick={doPause}><Icon name="pause" /> Pausa</button>
@@ -174,5 +207,6 @@
   }
   .covered { align-items: center; justify-content: center; color: var(--muted); font-size: 1.1rem; border: 2px dashed var(--surface-2); background: none; }
   .actions { display: flex; flex-direction: column; gap: 0.5rem; margin-top: auto; padding-bottom: 0.5rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
 </style>

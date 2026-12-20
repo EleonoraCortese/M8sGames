@@ -65,6 +65,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const phoneBack = () => {
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  flushSync();
+};
+
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const shownWords = () => WORDS.filter((w) => screen.queryByText(new RegExp(w)));
 
@@ -238,9 +243,10 @@ describe('scroll reset', () => {
   });
 });
 
+const keep = 'Torna alla Home (la partita resta salvata)';
+const abandon = 'Abbandona partita';
+
 describe('exit game', () => {
-  const keep = 'Torna alla Home (la partita resta salvata)';
-  const abandon = 'Abbandona partita';
 
   it('from handoff: cancel, then keep the session and show Riprendi', async () => {
     start('mimo');
@@ -353,5 +359,32 @@ describe('Guess the Word: mode die at the start of each turn', () => {
     expect(screen.queryByRole('button', { name: 'Tira il dado' })).toBeNull();
     expect(screen.getByText('Taboo')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Vai' })).toBeTruthy();
+  });
+
+  it('phone back during a turn pauses and offers the exit choices', async () => {
+    start('mimo');
+    render(App);
+    await click('Vai');
+    phoneBack();
+    expect(app.screen).toBe('game');
+    expect(app.session?.timer?.pausedRemainingMs).not.toBeNull();
+    expect(shownWords()).toEqual([]);
+    expect(screen.getByRole('button', { name: keep })).toBeTruthy();
+    await click('Annulla');
+    expect(screen.getByRole('button', { name: 'Riprendi' })).toBeTruthy();
+    phoneBack();
+    await click(keep);
+    expect(app.screen).toBe('home');
+    expect(app.session?.phase).toBe('turn');
+  });
+
+  it('phone back on the handoff screen offers the exit choices', async () => {
+    start('mimo');
+    render(App);
+    phoneBack();
+    expect(app.screen).toBe('game');
+    expect(screen.getByRole('button', { name: abandon })).toBeTruthy();
+    phoneBack();
+    expect(screen.queryByRole('button', { name: abandon })).toBeNull();
   });
 });

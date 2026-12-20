@@ -7,6 +7,7 @@
   import { fitFontSize } from '../lib/fit';
   import { beep, buzz, keepAwake } from '../lib/device';
   import ExitGame from './game/ExitGame.svelte';
+  import { onBack } from '../lib/backnav.svelte';
 
   const session = $derived(app.session!);
   const name = $derived(session.settings.participants[session.turnIndex % session.settings.participants.length]);
@@ -41,7 +42,20 @@
     }
   }
 
+  // "Indietro" del telefono: ferma il tempo e mostra la scelta Home / Abbandona.
+  // Un secondo "indietro" chiude la scelta (resta in pausa).
+  function phoneBack() {
+    if (exiting) {
+      exiting = false;
+      return;
+    }
+    if (!paused) togglePause();
+    confirming = false;
+    exiting = true;
+  }
+
   onMount(() => {
+    const offBack = onBack(phoneBack);
     const id = setInterval(check, 250);
     document.addEventListener('visibilitychange', check);
     let release: (() => void) | null = null;
@@ -53,6 +67,7 @@
     check();
     return () => {
       gone = true;
+      offBack();
       clearInterval(id);
       document.removeEventListener('visibilitychange', check);
       release?.();
@@ -113,10 +128,10 @@
   </section>
 
   <section class="actions">
-    {#if paused}
+    {#if exiting}
+      <ExitGame bind:open={exiting} back={false} />
+    {:else if paused}
       <button class="btn primary big" onclick={togglePause}>Riprendi</button>
-    {:else if exiting}
-      <ExitGame bind:open={exiting} />
     {:else}
       <div class="main-buttons">
         {#each turnOutcomes(session) as o (o)}
@@ -134,7 +149,7 @@
         {:else}
           <button class="btn small" onclick={() => (confirming = true)}>Segnala parola</button>
           <button class="btn small" onclick={togglePause}>Pausa</button>
-          <ExitGame small bind:open={exiting} />
+          <ExitGame small bind:open={exiting} back={false} />
         {/if}
       </div>
     {/if}

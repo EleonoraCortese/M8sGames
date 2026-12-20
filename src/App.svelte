@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { app } from './lib/store.svelte';
+  import { installBackNav } from './lib/backnav.svelte';
   import Home from './screens/Home.svelte';
   import Setup from './screens/Setup.svelte';
   import Handoff from './screens/Handoff.svelte';
@@ -23,6 +25,9 @@
     : app.screen === 'ncc' ? 'ncc'
     : null,
   );
+
+  // Gesto / tasto "indietro" del telefono: resta nell'app.
+  onMount(installBackNav);
 
   // A new screen or game phase starts at the top, not at the previous scroll position.
   $effect(() => {

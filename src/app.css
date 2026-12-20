@@ -38,3 +38,5 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .error { color: #fca5a5; margin: 0.75rem 0; text-align: center; }
 
 input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+.btn.danger { background: #b91c1c; color: #fff; }
+.ask { margin: 0; text-align: center; font-weight: 700; font-size: 1.1rem; }

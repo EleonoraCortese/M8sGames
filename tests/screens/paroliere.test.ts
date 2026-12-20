@@ -24,6 +24,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+const phoneBack = () => {
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  flushSync();
+};
+
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const cells = () => screen.queryAllByRole('gridcell').map((c) => c.textContent?.trim());
 const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
@@ -124,6 +129,7 @@ describe('Paroliere', () => {
     render(App);
     await click('Via');
     await click('Indietro');
+    await click('Esci');
     expect(app.screen).toBe('home');
     vi.advanceTimersByTime(600_000);
     document.dispatchEvent(new Event('visibilitychange'));
@@ -153,5 +159,38 @@ describe('Paroliere', () => {
     await click('Nuova griglia');
     await click('Via');
     expect(cells()).toEqual([]);
+  });
+
+  it('phone back during a game pauses and asks before leaving', async () => {
+    render(App);
+    await click('Via');
+    phoneBack();
+    expect(app.screen).toBe('paroliere');
+    expect(cells()).toEqual([]); // in pausa: griglia coperta
+    expect(screen.getByText('Abbandonare la partita?')).toBeTruthy();
+    await click('Annulla');
+    expect(screen.queryByText('Abbandonare la partita?')).toBeNull();
+    expect(app.screen).toBe('paroliere');
+    vi.advanceTimersByTime(500);
+    flushSync();
+    await click('Riprendi');
+    expect(cells()).toHaveLength(16);
+    phoneBack();
+    await click('Esci');
+    expect(app.screen).toBe('home');
+  });
+
+  it('Indietro during a game asks too; before Via it just goes Home', async () => {
+    render(App);
+    await click('Via');
+    await click('Indietro');
+    expect(screen.getByText('Abbandonare la partita?')).toBeTruthy();
+    expect(app.screen).toBe('paroliere');
+    await click('Esci');
+    expect(app.screen).toBe('home');
+    app.screen = 'paroliere';
+    flushSync();
+    phoneBack();
+    expect(app.screen).toBe('home');
   });
 });

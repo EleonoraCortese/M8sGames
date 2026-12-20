@@ -1,7 +1,14 @@
 <script lang="ts">
   import { app } from '../../lib/store.svelte';
+  import { onBack } from '../../lib/backnav.svelte';
 
-  let { small = false, open = $bindable(false) }: { small?: boolean; open?: boolean } = $props();
+  // back=false: la schermata che ci contiene gestisce da sé l'"indietro" del telefono.
+  let { small = false, open = $bindable(false), back = true }: { small?: boolean; open?: boolean; back?: boolean } = $props();
+
+  // "Indietro" del telefono: apre (o chiude) la scelta, come il pulsante.
+  $effect(() => {
+    if (back) return onBack(() => (open = !open));
+  });
 
   function keep() {
     open = false;
