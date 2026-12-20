@@ -11,6 +11,7 @@
   import Settings from './screens/Settings.svelte';
   import Dado from './screens/Dado.svelte';
   import Paroliere from './screens/Paroliere.svelte';
+  import Ncc from './screens/Ncc.svelte';
   import { themeStyle, type TileId } from './lib/games/theme';
 
   // Ogni gioco ha il suo colore: lo applichiamo a tutte le sue schermate.
@@ -19,6 +20,7 @@
     : app.screen === 'game' ? (app.session?.mode ?? app.session?.settings.game ?? null)
     : app.screen === 'contatto' ? 'contatto'
     : app.screen === 'paroliere' ? 'paroliere'
+    : app.screen === 'ncc' ? 'ncc'
     : null,
   );
 
@@ -54,5 +56,7 @@
   <Dado />
 {:else if app.screen === 'paroliere'}
   <Paroliere />
+{:else if app.screen === 'ncc'}
+  <Ncc />
 {/if}
 </div>

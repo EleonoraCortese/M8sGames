@@ -16,13 +16,14 @@
   import dice from '@tabler/icons/outline/dice-5.svg?raw';
   import grid from '@tabler/icons/outline/grid-4x4.svg?raw';
   import pause from '@tabler/icons/outline/player-pause.svg?raw';
+  import abc from '@tabler/icons/outline/abc.svg?raw';
   import refresh from '@tabler/icons/outline/refresh.svg?raw';
 
   const ICONS = {
     'hand-stop': handStop, pencil, 'message-off': messageOff, users,
     cards, 'question-mark': questionMark, 'letter-case': letterCase,
     'arrow-left': arrowLeft, 'arrow-right': arrowRight, settings, package: pkg, play, trophy, dice,
-    'grid-4x4': grid, pause, refresh,
+    'grid-4x4': grid, pause, refresh, abc,
   } as const;
   export type IconName = keyof typeof ICONS;
 

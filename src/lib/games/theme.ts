@@ -2,7 +2,7 @@ import type { GameId, Mode } from '../types';
 import type { IconName } from '../../components/Icon.svelte';
 
 /** Tutto ciò che ha un colore: i giochi, le modalità di Guess the Word e il Paroliere. */
-export type TileId = GameId | Mode | 'paroliere';
+export type TileId = GameId | Mode | 'paroliere' | 'ncc';
 
 export interface GameTheme {
   icon: IconName;
@@ -21,6 +21,7 @@ export const THEMES: Record<TileId, GameTheme> = {
   intesa: { icon: 'users', accent: '#34d399', ink: '#022c22' },
   contatto: { icon: 'letter-case', accent: '#facc15', ink: '#422006' },
   paroliere: { icon: 'grid-4x4', accent: '#a78bfa', ink: '#2e1065' },
+  ncc: { icon: 'abc', accent: '#a3e635', ink: '#1a2e05' },
 };
 
 /** Variabili CSS da applicare al contenitore della schermata. */

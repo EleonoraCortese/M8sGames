@@ -6,9 +6,10 @@ import { packToEntries } from './words/packs';
 import { BASE_WORDS } from './words/dictionary';
 import { normalizeKey } from './normalize';
 import { load, save } from './storage';
+import { asNcc, type NccSettings } from './ncc';
 import { asContatto, asHistory, asParoliere, asLastSettings, asPacks, asReported, asSession } from './guards';
 
-export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings' | 'dado' | 'paroliere';
+export type Screen = 'home' | 'setup' | 'game' | 'contatto' | 'packs' | 'settings' | 'dado' | 'paroliere' | 'ncc';
 
 interface AppState {
   screen: Screen;
@@ -20,6 +21,7 @@ interface AppState {
   lastSettings: Partial<Record<WordGame, GameSettings>>;
   contatto: ContattoState;
   paroliere: ParoliereState;
+  ncc: NccSettings;
 }
 
 export function loadState(): AppState {
@@ -33,6 +35,7 @@ export function loadState(): AppState {
     lastSettings: asLastSettings(load<unknown>('settings', {})),
     contatto: asContatto(load<unknown>('contatto', null)),
     paroliere: asParoliere(load<unknown>('paroliere', null)),
+    ncc: asNcc(load<unknown>('ncc', null)),
   };
 }
 
@@ -46,6 +49,7 @@ $effect.root(() => {
   $effect(() => save('settings', $state.snapshot(app.lastSettings)));
   $effect(() => save('contatto', $state.snapshot(app.contatto)));
   $effect(() => save('paroliere', $state.snapshot(app.paroliere)));
+  $effect(() => save('ncc', $state.snapshot(app.ncc)));
 });
 
 export function allWords(): WordEntry[] {
@@ -85,5 +89,6 @@ export function resetApp(): void {
     lastSettings: {},
     contatto: { word: null, found: [] },
     paroliere: { seconds: 180 },
+    ncc: { seconds: 120, count: 6, off: [], used: [] },
   } satisfies AppState);
 }
